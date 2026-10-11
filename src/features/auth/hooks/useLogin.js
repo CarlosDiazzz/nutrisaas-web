@@ -9,7 +9,6 @@ export function useLogin() {
 
   return useMutation({
     mutationFn: authService.login,
-    // TODO HU-06: ajustar el nombre del campo del token según el contrato real.
-    onSuccess: (respuesta) => iniciarSesion(respuesta.token),
+    onSuccess: iniciarSesion,
   });
 }

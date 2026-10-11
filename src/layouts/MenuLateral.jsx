@@ -41,13 +41,13 @@ export default function MenuLateral({ usuario, rutaActiva, onCerrarSesion }) {
             end={exacta}
             className={({ isActive }) => clasesOpcion(isActive || ruta === rutaActiva)}
           >
-            <Icono size={17} aria-hidden="true" />
+            <Icono size={18} className="-my-px" aria-hidden="true" />
             {etiqueta}
           </NavLink>
         ))}
       </nav>
       <button type="button" onClick={onCerrarSesion} className={`${clasesOpcion(false)} mt-auto`}>
-        <LogOut size={17} aria-hidden="true" />
+        <LogOut size={18} className="-my-px" aria-hidden="true" />
         Cerrar sesión
       </button>
     </aside>

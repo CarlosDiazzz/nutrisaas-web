@@ -1,5 +1,6 @@
 import { Outlet, useNavigate } from 'react-router-dom';
 
+import { useLogout } from '../features/auth/hooks/useLogout';
 import { useSession } from '../features/auth/hooks/useSession';
 
 import BarraSuperior from './BarraSuperior';
@@ -12,18 +13,25 @@ import MenuLateral from './MenuLateral';
  * @param {string} [props.rutaActiva] Solo para `/dev`; fuerza la opción activa del menú.
  */
 export default function NutriologoLayout({ usuarioDemo, rutaActiva }) {
-  const { cerrarSesion } = useSession();
+  const { usuario } = useSession();
+  const cerrarSesion = useLogout();
   const navigate = useNavigate();
 
-  const manejarCierreDeSesion = () => {
-    cerrarSesion();
+  const manejarCierreDeSesion = async () => {
+    await cerrarSesion();
     navigate('/login');
   };
+
+  const usuarioMenu =
+    usuarioDemo ??
+    (usuario
+      ? { nombre: usuario.nombreCompleto, consultorio: usuario.consultorio.nombre }
+      : undefined);
 
   return (
     <div className="flex h-screen">
       <MenuLateral
-        usuario={usuarioDemo}
+        usuario={usuarioMenu}
         rutaActiva={rutaActiva}
         onCerrarSesion={manejarCierreDeSesion}
       />

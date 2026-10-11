@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 
+import Alert from '../../../shared/components/ui/Alert';
 import Button from '../../../shared/components/ui/Button';
 import Input from '../../../shared/components/ui/Input';
 import { loginSchema } from '../schemas/loginSchema';
@@ -20,7 +21,8 @@ export default function LoginForm({ onSubmit, cargando = false, errorMensaje }) 
   } = useForm({ resolver: zodResolver(loginSchema) });
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
+    <form onSubmit={handleSubmit(onSubmit)} noValidate>
+      {errorMensaje && <Alert className="mb-4">{errorMensaje}</Alert>}
       <Input
         etiqueta="Correo electrónico"
         type="email"
@@ -35,12 +37,7 @@ export default function LoginForm({ onSubmit, cargando = false, errorMensaje }) 
         error={errors.contrasena?.message}
         {...register('contrasena')}
       />
-      {errorMensaje && (
-        <p role="alert" className="text-sm text-red-600">
-          {errorMensaje}
-        </p>
-      )}
-      <Button type="submit" cargando={cargando}>
+      <Button type="submit" bloque grande cargando={cargando}>
         Iniciar sesión
       </Button>
     </form>
