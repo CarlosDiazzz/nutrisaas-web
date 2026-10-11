@@ -30,9 +30,11 @@ export default function Campo({ idCampo, etiqueta, error, ayuda, children }) {
 
 /** Clases base de los controles de texto (campo de 40 px, radio 9 px). */
 export function clasesControl({ error, soloLectura }) {
-  const borde = error ? 'border-peligro' : 'border-borde-input';
+  const borde = error
+    ? 'border-peligro focus:border-peligro focus:ring-peligro/25'
+    : 'border-borde-input focus:border-primario focus:ring-primario/25';
   const fondo = soloLectura ? 'bg-tabla-encabezado' : 'bg-superficie';
-  return `w-full rounded-[9px] border px-3 text-[14px] text-texto outline-none placeholder:text-texto-placeholder focus:border-primario focus:ring-2 focus:ring-primario/25 ${borde} ${fondo}`;
+  return `w-full rounded-[9px] border px-3 text-[14px] text-texto outline-none placeholder:text-texto-placeholder focus:ring-2 ${borde} ${fondo}`;
 }
 
 export function idsDescripcion(idCampo, { error, ayuda }) {

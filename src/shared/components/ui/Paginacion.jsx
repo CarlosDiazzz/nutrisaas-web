@@ -22,14 +22,24 @@ const clasesBoton = (activa) =>
  * @param {number} props.total Total de elementos.
  * @param {string} props.nombrePlural Por ejemplo "pacientes".
  * @param {(pagina: number) => void} props.onCambiar
+ * @param {number} [props.cantidadEnPagina] Elementos que realmente trae la página (por defecto, `tamano`).
+ * @param {string} [props.className] Clases de separación del contenedor.
  */
-export default function Paginacion({ pagina, tamano, total, nombrePlural, onCambiar }) {
+export default function Paginacion({
+  pagina,
+  tamano,
+  total,
+  nombrePlural,
+  onCambiar,
+  cantidadEnPagina,
+  className = 'mt-3.5',
+}) {
   const totalPaginas = Math.max(1, Math.ceil(total / tamano));
   const desde = total === 0 ? 0 : (pagina - 1) * tamano + 1;
-  const hasta = Math.min(pagina * tamano, total);
+  const hasta = Math.min(desde + (cantidadEnPagina ?? tamano) - 1, total);
 
   return (
-    <div className="mt-3.5 flex items-center justify-between">
+    <div className={`flex items-center justify-between ${className}`}>
       <span className="text-texto-suave">
         Mostrando {desde}–{hasta} de {total} {nombrePlural}
       </span>

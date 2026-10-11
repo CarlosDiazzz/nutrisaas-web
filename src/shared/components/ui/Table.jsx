@@ -30,7 +30,7 @@ export default function Table({
             <th
               key={clave}
               scope="col"
-              className="border-b border-borde bg-tabla-encabezado px-3 py-2.5 text-left text-[12px] font-semibold uppercase tracking-[.04em] text-texto-suave"
+              className="whitespace-nowrap border-b border-borde bg-tabla-encabezado px-3 py-2.5 text-left text-[12px] font-semibold uppercase tracking-[.04em] text-texto-suave"
             >
               {encabezado}
             </th>

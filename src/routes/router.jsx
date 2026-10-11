@@ -3,6 +3,8 @@ import { createBrowserRouter, Navigate } from 'react-router-dom';
 import LoginPage from '../features/auth/pages/LoginPage';
 import RegistroPage from '../features/auth/pages/RegistroPage';
 import ConsultorioPage from '../features/consultorio/pages/ConsultorioPage';
+import ExpedientePage from '../features/pacientes/pages/ExpedientePage';
+import PacientesPage from '../features/pacientes/pages/PacientesPage';
 import ComponentesPage from '../features/dev/pages/ComponentesPage';
 import { env } from '../config/env';
 import AdminLayout from '../layouts/AdminLayout';
@@ -55,10 +57,11 @@ export const router = createBrowserRouter([
             element: <EnConstruccion titulo="Inicio" />,
             handle: { titulo: 'Inicio' },
           },
+          { path: 'pacientes', element: <PacientesPage />, handle: { titulo: 'Pacientes' } },
           {
-            path: 'pacientes',
-            element: <EnConstruccion titulo="Pacientes" />,
-            handle: { titulo: 'Pacientes' },
+            path: 'pacientes/:id',
+            element: <ExpedientePage />,
+            handle: { titulo: 'Expediente del paciente' },
           },
           {
             path: 'agenda',
