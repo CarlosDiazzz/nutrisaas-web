@@ -96,12 +96,14 @@ export default function AgendarCitaModal({
           <Input
             etiqueta="Hora de inicio *"
             type="time"
+            invalido={Boolean(errorServidor)}
             error={errors.horaInicio?.message}
             {...register('horaInicio')}
           />
           <Input
             etiqueta="Hora de fin *"
             type="time"
+            invalido={Boolean(errorServidor)}
             error={errors.horaFin?.message}
             {...register('horaFin')}
           />
