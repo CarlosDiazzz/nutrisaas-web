@@ -1,19 +1,17 @@
 // Captura pantallas de la web con Playwright (Chromium, 1280×760, deviceScaleFactor 2).
 // Uso: node scripts/capturas.mjs [--base http://localhost:5173] [--salida capturas] [nombre ...]
-// Sin nombres, captura todas las pantallas registradas en PANTALLAS.
+// Sin nombres, captura todas las pantallas de scripts/capturas/pantallas.mjs.
+// Las pantallas usan una API simulada (scripts/capturas/simulacion.mjs) con datos de ejemplo fijos.
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 
 import { chromium } from 'playwright';
 
+import { PANTALLAS } from './capturas/pantallas.mjs';
+import { simularApi } from './capturas/simulacion.mjs';
+
 const VIEWPORT = { width: 1280, height: 760 };
 const ESCALA = 2;
-
-// Cada pantalla: ruta a abrir y, opcionalmente, una función que prepara la página antes de capturar.
-export const PANTALLAS = {
-  'layout-vacio': { ruta: '/dev/layout' },
-  componentes: { ruta: '/dev/componentes', paginaCompleta: true },
-};
 
 function leerArgumentos(argv) {
   const opciones = { base: 'http://localhost:5173', salida: 'capturas', nombres: [] };
@@ -33,8 +31,9 @@ async function capturar(navegador, { base, salida }, nombre, definicion) {
     timezoneId: 'America/Mexico_City',
   });
   const pagina = await contexto.newPage();
-  if (definicion.preparar) await definicion.preparar(pagina);
+  await simularApi(pagina, definicion.api ?? {}, new URL(base).origin);
   await pagina.goto(`${base}${definicion.ruta}`, { waitUntil: 'networkidle' });
+  if (definicion.despues) await definicion.despues(pagina);
   await pagina.evaluate(() => document.fonts.ready);
   const archivo = path.join(salida, `${nombre}.png`);
   await pagina.screenshot({ path: archivo, fullPage: Boolean(definicion.paginaCompleta) });
@@ -46,6 +45,7 @@ async function principal() {
   const opciones = leerArgumentos(process.argv.slice(2));
   const nombres = opciones.nombres.length > 0 ? opciones.nombres : Object.keys(PANTALLAS);
   await mkdir(opciones.salida, { recursive: true });
+  // channel "chromium" usa el Chromium completo, que no depende del "headless shell" de Playwright.
   const navegador = await chromium.launch({ channel: 'chromium' });
   try {
     for (const nombre of nombres) {

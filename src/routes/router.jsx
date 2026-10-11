@@ -1,6 +1,8 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 
 import LoginPage from '../features/auth/pages/LoginPage';
+import RegistroPage from '../features/auth/pages/RegistroPage';
+import ConsultorioPage from '../features/consultorio/pages/ConsultorioPage';
 import ComponentesPage from '../features/dev/pages/ComponentesPage';
 import { env } from '../config/env';
 import AdminLayout from '../layouts/AdminLayout';
@@ -9,6 +11,7 @@ import PublicLayout from '../layouts/PublicLayout';
 import EnConstruccion from '../shared/components/EnConstruccion';
 
 import ProtectedRoute from './ProtectedRoute';
+import RutaPublica from './RutaPublica';
 
 const USUARIO_DEMO = { nombre: 'Laura Méndez', consultorio: 'NutriSalud' };
 
@@ -29,8 +32,16 @@ const rutasDeDesarrollo = env.esDesarrollo
 export const router = createBrowserRouter([
   ...rutasDeDesarrollo,
   {
-    element: <PublicLayout />,
-    children: [{ path: '/login', element: <LoginPage /> }],
+    element: <RutaPublica />,
+    children: [
+      {
+        element: <PublicLayout />,
+        children: [
+          { path: '/login', element: <LoginPage /> },
+          { path: '/registro', element: <RegistroPage /> },
+        ],
+      },
+    ],
   },
   {
     element: <ProtectedRoute />,
@@ -66,7 +77,7 @@ export const router = createBrowserRouter([
           },
           {
             path: 'consultorio',
-            element: <EnConstruccion titulo="Mi consultorio" />,
+            element: <ConsultorioPage />,
             handle: { titulo: 'Mi consultorio' },
           },
         ],
@@ -78,5 +89,6 @@ export const router = createBrowserRouter([
       },
     ],
   },
+  { path: '/', element: <Navigate to="/nutriologo" replace /> },
   { path: '*', element: <Navigate to="/login" replace /> },
 ]);
