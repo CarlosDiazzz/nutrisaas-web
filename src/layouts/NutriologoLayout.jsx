@@ -1,13 +1,17 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Outlet, useNavigate } from 'react-router-dom';
 
 import { useSession } from '../features/auth/hooks/useSession';
 
-import { OPCIONES_MENU_NUTRIOLOGO } from './menuNutriologo';
+import BarraSuperior from './BarraSuperior';
+import MenuLateral from './MenuLateral';
 
-const clasesEnlace = ({ isActive }) =>
-  `rounded-md px-3 py-2 text-sm font-medium ${isActive ? 'bg-emerald-100 text-emerald-800' : 'text-slate-700 hover:bg-slate-100'}`;
-
-export default function NutriologoLayout() {
+/**
+ * Menú lateral + barra superior + contenido.
+ * @param {object} props
+ * @param {{nombre: string, consultorio: string}} [props.usuarioDemo] Solo para `/dev`; sustituye al de la sesión.
+ * @param {string} [props.rutaActiva] Solo para `/dev`; fuerza la opción activa del menú.
+ */
+export default function NutriologoLayout({ usuarioDemo, rutaActiva }) {
   const { cerrarSesion } = useSession();
   const navigate = useNavigate();
 
@@ -17,28 +21,18 @@ export default function NutriologoLayout() {
   };
 
   return (
-    <div className="flex min-h-screen bg-slate-50">
-      <nav
-        aria-label="Menú principal"
-        className="flex w-64 flex-col gap-1 border-r border-slate-200 bg-white p-4"
-      >
-        <p className="mb-4 text-lg font-bold text-emerald-700">NutriSaaS</p>
-        {OPCIONES_MENU_NUTRIOLOGO.map(({ etiqueta, ruta, exacta }) => (
-          <NavLink key={ruta} to={ruta} end={exacta} className={clasesEnlace}>
-            {etiqueta}
-          </NavLink>
-        ))}
-        <button
-          type="button"
-          onClick={manejarCierreDeSesion}
-          className="mt-auto rounded-md px-3 py-2 text-left text-sm font-medium text-red-700 hover:bg-red-50"
-        >
-          Cerrar sesión
-        </button>
-      </nav>
-      <main className="flex-1 p-6">
-        <Outlet />
-      </main>
+    <div className="flex h-screen">
+      <MenuLateral
+        usuario={usuarioDemo}
+        rutaActiva={rutaActiva}
+        onCerrarSesion={manejarCierreDeSesion}
+      />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <BarraSuperior />
+        <main className="flex-1 overflow-y-auto px-[26px] py-6">
+          <Outlet />
+        </main>
+      </div>
     </div>
   );
 }

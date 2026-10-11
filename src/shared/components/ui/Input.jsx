@@ -1,35 +1,40 @@
 import { useId } from 'react';
 
+import Campo, { clasesControl, idsDescripcion } from './Campo';
+
 /**
- * Campo de texto con etiqueta y mensaje de error accesibles.
+ * Campo de texto con etiqueta, ayuda y error accesibles.
  * Compatible con `register` de react-hook-form (recibe `ref` como prop).
  * @param {object} props
- * @param {string} props.etiqueta Texto de la etiqueta (obligatorio por accesibilidad).
- * @param {string} [props.error] Mensaje de error a mostrar.
+ * @param {string} props.etiqueta Texto de la etiqueta.
+ * @param {string} [props.error] Mensaje de error (borde rojo y texto debajo).
+ * @param {string} [props.ayuda] Texto de ayuda gris debajo del campo.
+ * @param {boolean} [props.soloLectura] Fondo gris, no editable (campos calculados).
  */
-export default function Input({ etiqueta, error, id, className = '', ref, ...resto }) {
+export default function Input({
+  etiqueta,
+  error,
+  ayuda,
+  soloLectura = false,
+  id,
+  className = '',
+  ref,
+  ...resto
+}) {
   const idGenerado = useId();
   const idCampo = id ?? idGenerado;
-  const idError = `${idCampo}-error`;
 
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={idCampo} className="text-sm font-medium text-slate-700">
-        {etiqueta}
-      </label>
+    <Campo idCampo={idCampo} etiqueta={etiqueta} error={error} ayuda={ayuda}>
       <input
         id={idCampo}
         ref={ref}
+        readOnly={soloLectura}
         aria-invalid={error ? 'true' : 'false'}
-        aria-describedby={error ? idError : undefined}
-        className={`rounded-md border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500 ${error ? 'border-red-500' : 'border-slate-300'} ${className}`}
+        aria-describedby={idsDescripcion(idCampo, { error, ayuda })}
+        className={`h-[40px] ${clasesControl({ error, soloLectura })} ${className}`}
         {...resto}
       />
-      {error && (
-        <p id={idError} role="alert" className="text-sm text-red-600">
-          {error}
-        </p>
-      )}
-    </div>
+    </Campo>
   );
 }

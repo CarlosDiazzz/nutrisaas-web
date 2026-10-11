@@ -1,13 +1,15 @@
 /**
- * Contenedor con borde y sombra suave.
+ * Contenedor con borde, radio de 12 px y padding de 18 × 20 px.
  * @param {object} props
- * @param {string} [props.titulo] Encabezado opcional.
+ * @param {string} [props.titulo] Encabezado opcional (16 px, 700).
  * @param {import('react').ReactNode} props.children
  */
 export default function Card({ titulo, className = '', children }) {
   return (
-    <section className={`rounded-lg border border-slate-200 bg-white p-6 shadow-sm ${className}`}>
-      {titulo && <h2 className="mb-4 text-lg font-semibold text-slate-800">{titulo}</h2>}
+    <section
+      className={`rounded-[12px] border border-borde bg-superficie px-5 py-[18px] ${className}`}
+    >
+      {titulo && <h2 className="mb-3 text-[16px] font-bold text-texto">{titulo}</h2>}
       {children}
     </section>
   );
