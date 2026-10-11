@@ -1,0 +1,87 @@
+/* Calendario (FullCalendar) con los tokens del sistema de diseño. */
+.agenda-calendario {
+  --fc-border-color: var(--color-borde);
+  --fc-page-bg-color: var(--color-superficie);
+  --fc-neutral-bg-color: var(--color-tabla-encabezado);
+  --fc-today-bg-color: transparent;
+  --fc-now-indicator-color: var(--color-peligro);
+  --fc-event-border-color: transparent;
+  overflow: hidden;
+  border: 1px solid var(--color-borde);
+  border-radius: 12px;
+  background: var(--color-superficie);
+}
+.agenda-calendario .fc-scrollgrid {
+  border: 0;
+}
+.agenda-calendario .fc-col-header-cell {
+  background: var(--color-tabla-encabezado);
+}
+.agenda-calendario .fc-col-header-cell-cushion {
+  padding: 10px;
+  font-weight: 700;
+  color: var(--color-texto);
+  text-decoration: none;
+}
+.agenda-calendario .fc-timegrid-axis-cushion,
+.agenda-calendario .fc-timegrid-slot-label-cushion {
+  font-size: 12px;
+  color: var(--color-texto-suave);
+}
+/* Una hora mide 58 px (4 franjas de 15 minutos): una cita de 45 minutos mide 43.5 px. */
+.agenda-calendario .fc-timegrid-slot {
+  height: 14.5px;
+  line-height: 1;
+}
+.agenda-calendario .fc-timegrid-slot-label-cushion {
+  line-height: 1;
+}
+.agenda-calendario .fc-timegrid-slot-minor {
+  border-top-style: none;
+}
+.agenda-calendario .fc-timegrid-event,
+.agenda-calendario .fc-daygrid-event {
+  border-radius: 7px;
+  border: 0;
+  cursor: pointer;
+}
+.agenda-calendario .fc-timegrid-event .fc-event-main {
+  padding: 6px 8px;
+}
+.agenda-calendario .fc-daygrid-event {
+  padding: 2px 6px;
+}
+.agenda-evento-nombre {
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.agenda-evento-hora {
+  font-size: 12.5px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+/* Colores por estado: mismos pares fondo/texto que las insignias. FullCalendar los lee de estas variables. */
+.agenda-calendario .evento-programada {
+  --fc-event-bg-color: var(--color-aviso-fondo);
+  --fc-event-text-color: var(--color-aviso-texto);
+}
+.agenda-calendario .evento-confirmada {
+  --fc-event-bg-color: var(--color-info-fondo);
+  --fc-event-text-color: var(--color-info-texto);
+}
+.agenda-calendario .evento-atendida {
+  --fc-event-bg-color: var(--color-ok-fondo);
+  --fc-event-text-color: var(--color-ok-texto);
+}
+.agenda-calendario .evento-cancelada {
+  --fc-event-bg-color: var(--color-error-fondo);
+  --fc-event-text-color: var(--color-error-texto);
+}
+.agenda-calendario .evento-no_asistio {
+  --fc-event-bg-color: var(--color-neutro-fondo);
+  --fc-event-text-color: var(--color-neutro-texto);
+}
