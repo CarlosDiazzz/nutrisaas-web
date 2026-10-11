@@ -8,7 +8,7 @@ import Card from './ui/Card';
 export default function EnConstruccion({ titulo }) {
   return (
     <Card titulo={titulo}>
-      <p className="text-slate-600">Esta sección estará disponible próximamente.</p>
+      <p className="text-center text-texto-suave">Esta sección estará disponible próximamente.</p>
     </Card>
   );
 }

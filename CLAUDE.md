@@ -10,7 +10,9 @@ App web React (Vite, JavaScript) para nutriólogo y administrador de NutriSaaS.
 - Lint: `npm run lint`
 - Formato: `npm run format`
 - Build: `npm run build`
-- No hay pruebas automatizadas todavía.
+- Pruebas: `npm run test` (Vitest + Testing Library)
+- Capturas de pantallas (Playwright, 1280×760 @2x): `node scripts/capturas.mjs [--base URL] [--salida carpeta] [pantalla…]`
+- Catálogo de componentes en desarrollo: `/dev/componentes`
 
 ## NUNCA hagas
 

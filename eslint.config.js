@@ -69,6 +69,10 @@ export default [
     rules: { 'no-restricted-syntax': 'off' },
   },
   {
+    files: ['scripts/**'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
+  {
     files: ['*.config.js'],
     languageOptions: { globals: globals.node },
   },
