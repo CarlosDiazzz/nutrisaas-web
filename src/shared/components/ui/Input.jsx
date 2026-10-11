@@ -9,6 +9,7 @@ import Campo, { clasesControl, idsDescripcion } from './Campo';
  * @param {string} props.etiqueta Texto de la etiqueta.
  * @param {string} [props.error] Mensaje de error (borde rojo y texto debajo).
  * @param {string} [props.ayuda] Texto de ayuda gris debajo del campo.
+ * @param {boolean} [props.invalido] Borde rojo sin mensaje (el motivo se explica en otro lugar, como un error del servidor).
  * @param {boolean} [props.soloLectura] Fondo gris, no editable (campos calculados).
  */
 export default function Input({
@@ -16,6 +17,7 @@ export default function Input({
   error,
   ayuda,
   soloLectura = false,
+  invalido = false,
   id,
   className = '',
   ref,
@@ -30,9 +32,9 @@ export default function Input({
         id={idCampo}
         ref={ref}
         readOnly={soloLectura}
-        aria-invalid={error ? 'true' : 'false'}
+        aria-invalid={error || invalido ? 'true' : 'false'}
         aria-describedby={idsDescripcion(idCampo, { error, ayuda })}
-        className={`h-[40px] ${clasesControl({ error, soloLectura })} ${className}`}
+        className={`h-[40px] ${clasesControl({ error: error || invalido, soloLectura })} ${className}`}
         {...resto}
       />
     </Campo>

@@ -12,6 +12,8 @@ import { simularApi } from './capturas/simulacion.mjs';
 
 const VIEWPORT = { width: 1280, height: 760 };
 const ESCALA = 2;
+// Lunes 15 de febrero de 2027, 08:30 en la Ciudad de México.
+const AHORA_DE_EJEMPLO = '2027-02-15T14:30:00Z';
 
 function leerArgumentos(argv) {
   const opciones = { base: 'http://localhost:5173', salida: 'capturas', nombres: [] };
@@ -31,6 +33,8 @@ async function capturar(navegador, { base, salida }, nombre, definicion) {
     timezoneId: 'America/Mexico_City',
   });
   const pagina = await contexto.newPage();
+  // La fecha se fija para que "hoy", el saludo y el calendario coincidan con los datos de ejemplo.
+  await pagina.clock.setFixedTime(new Date(definicion.ahora ?? AHORA_DE_EJEMPLO));
   await simularApi(pagina, definicion.api ?? {}, new URL(base).origin);
   await pagina.goto(`${base}${definicion.ruta}`, { waitUntil: 'networkidle' });
   if (definicion.despues) await definicion.despues(pagina);

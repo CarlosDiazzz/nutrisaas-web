@@ -66,3 +66,29 @@ export function saludoSegunHora(valor, zona) {
   if (hora < 19) return 'Buenas tardes';
   return 'Buenas noches';
 }
+
+function desfaseDeZona(marcaUtc, zona) {
+  const { year, month, day, hour, minute } = partes(marcaUtc, zona, {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  });
+  return Date.UTC(year, month - 1, day, hour, minute) - Math.floor(marcaUtc / 60000) * 60000;
+}
+
+/**
+ * Convierte una fecha y hora locales de la zona del consultorio ("2027-02-15", "10:00")
+ * al instante UTC en ISO ("2027-02-15T16:00:00.000Z"), que es lo que guarda el servidor.
+ */
+export function aInstanteUtc(fecha, hora, zona) {
+  const [anio, mes, dia] = fecha.split('-').map(Number);
+  const [horas, minutos] = hora.split(':').map(Number);
+  const comoSiFueraUtc = Date.UTC(anio, mes - 1, dia, horas, minutos);
+  let instante = comoSiFueraUtc - desfaseDeZona(comoSiFueraUtc, zona);
+  // Si al restar el desfase se cruza un cambio de horario, se vuelve a calcular con el desfase correcto.
+  instante = comoSiFueraUtc - desfaseDeZona(instante, zona);
+  return new Date(instante).toISOString();
+}

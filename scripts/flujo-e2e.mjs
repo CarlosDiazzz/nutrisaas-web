@@ -12,7 +12,9 @@ const valor = (nombre, porDefecto) => {
 };
 const BASE = valor('--base', 'http://localhost:5173');
 const MAILPIT = valor('--mailpit', 'http://localhost:8025');
-const CORREO = `e2e-${Date.now()}@prueba.mx`;
+const MARCA = Date.now();
+const CORREO = `e2e-${MARCA}@prueba.mx`;
+const CORREO_PACIENTE = `ana.${MARCA}@correo.com`;
 const CONTRASENA = 'una-contrasena-larga';
 const paso = (texto) => process.stdout.write(`✔ ${texto}\n`);
 
@@ -26,6 +28,24 @@ const pagina = await contexto.newPage();
 pagina.setDefaultTimeout(15000);
 const errores = [];
 pagina.on('pageerror', (error) => errores.push(error.message));
+
+async function seleccionarPaciente(texto) {
+  await pagina.getByRole('combobox', { name: 'Paciente *' }).fill(texto);
+  await pagina.getByRole('listbox').getByRole('button').first().click();
+}
+
+/** Espera (hasta ~60 s) un correo para el destinatario en Mailpit. */
+async function esperarCorreo(destinatario) {
+  for (let intento = 0; intento < 30; intento += 1) {
+    const respuesta = await fetch(
+      `${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${destinatario}`)}`,
+    );
+    const { messages = [] } = await respuesta.json();
+    if (messages.length > 0) return messages[0];
+    await new Promise((resolver) => setTimeout(resolver, 2000));
+  }
+  throw new Error(`No llegó ningún correo a ${destinatario}`);
+}
 
 try {
   // 1. Registro (HU-05)
@@ -84,6 +104,7 @@ try {
   await pagina.getByLabel('Segundo apellido').fill('Ruiz');
   await pagina.getByLabel('Fecha de nacimiento *').fill('1995-03-10');
   await pagina.getByLabel('Sexo *').selectOption('F');
+  await pagina.getByLabel('Correo electrónico').fill(CORREO_PACIENTE);
   await pagina.getByLabel('Teléfono').fill('95123');
   await pagina.getByRole('button', { name: 'Guardar paciente' }).click();
   await pagina.getByText('Captura un teléfono de 10 dígitos.').waitFor();
@@ -128,6 +149,65 @@ try {
   await pagina.getByText('No se encontraron pacientes').waitFor();
   paso('pacientes: la búsqueda filtra el listado');
 
+  // 10. Agendar desde el calendario (HU-11)
+  await pagina.getByRole('link', { name: 'Agenda' }).click();
+  await pagina
+    .locator('.fc-timegrid-slot-lane[data-time="10:00:00"]')
+    .first()
+    .click({ position: { x: 120, y: 3 } });
+  await pagina.getByRole('dialog').getByText('Agendar cita').waitFor();
+  await seleccionarPaciente('Ana');
+  await pagina.getByRole('button', { name: 'Agendar', exact: true }).click();
+  await pagina.locator('.fc-event', { hasText: 'Ana López Ruiz' }).first().waitFor();
+  paso('agenda: una cita agendada desde una franja libre aparece en el calendario');
+
+  // 11. Confirmar la cita y ver su estado
+  await pagina.locator('.fc-event', { hasText: 'Ana López Ruiz' }).first().click();
+  await pagina.getByRole('dialog', { name: 'Cita' }).getByText('Programada').waitFor();
+  await pagina.getByRole('button', { name: 'Confirmar', exact: true }).click();
+  await pagina.locator('.fc-event.evento-confirmada').first().waitFor();
+  paso('agenda: confirmar la cita la pinta como confirmada');
+
+  // 12. Iniciar consulta desde la cita (HU-10 + HU-11)
+  await pagina.locator('.fc-event.evento-confirmada').first().click();
+  await pagina.getByRole('button', { name: 'Iniciar consulta' }).click();
+  await pagina
+    .getByRole('dialog', { name: 'Nueva consulta' })
+    .getByText(/Cita del/)
+    .waitFor();
+  await pagina.getByLabel('Peso (kg) *').fill('70');
+  await pagina.getByLabel('Talla (cm) *').fill('165');
+  await pagina.getByRole('button', { name: 'Guardar consulta' }).click();
+  await pagina.getByRole('cell', { name: '25.7 Preobesidad', exact: true }).waitFor();
+  await pagina.getByRole('link', { name: 'Agenda' }).click();
+  await pagina.locator('.fc-event.evento-atendida').first().waitFor();
+  paso('consulta desde la cita: la cita queda atendida y el expediente muestra el IMC 25.7');
+
+  // 13. Empalme: el mensaje nombra al paciente con el que choca
+  await pagina.getByRole('link', { name: 'Inicio' }).click();
+  await pagina.getByRole('button', { name: 'Nueva cita' }).click();
+  await seleccionarPaciente('Ana');
+  await pagina.getByRole('button', { name: 'Agendar', exact: true }).click();
+  await pagina.getByRole('link', { name: 'Inicio' }).click();
+  await pagina.getByRole('button', { name: 'Nueva cita' }).click();
+  await seleccionarPaciente('Ana');
+  await pagina.getByRole('button', { name: 'Agendar', exact: true }).click();
+  await pagina
+    .getByText(
+      /El horario se empalma con la cita de Ana López Ruiz \(\d\d:\d\d – \d\d:\d\d\)\. Elige otro horario\./,
+    )
+    .waitFor();
+  await pagina.getByRole('button', { name: 'Cancelar' }).click();
+  paso('agenda: un empalme muestra a qué paciente corresponde y su horario (409)');
+
+  // 14. El recordatorio llega a Mailpit (la tarea corre cada pocos segundos en este entorno de prueba)
+  const correo = await esperarCorreo(CORREO_PACIENTE);
+  assert.match(correo.Subject, /^Recordatorio de tu cita/);
+  paso(`recordatorio: llegó a Mailpit con el asunto "${correo.Subject}"`);
+  await pagina.getByRole('link', { name: 'Inicio' }).click();
+  await pagina.getByText('Recordatorios enviados hoy').waitFor();
+  paso('inicio: muestra los indicadores y las citas del día');
+
   assert.deepEqual(errores, [], `Errores en la página: ${errores.join(' | ')}`);
   paso('sin errores de JavaScript en la consola de la página');
 } catch (error) {
@@ -139,4 +219,3 @@ try {
 } finally {
   await navegador.close();
 }
-void MAILPIT;

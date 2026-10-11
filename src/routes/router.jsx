@@ -2,7 +2,9 @@ import { createBrowserRouter, Navigate } from 'react-router-dom';
 
 import LoginPage from '../features/auth/pages/LoginPage';
 import RegistroPage from '../features/auth/pages/RegistroPage';
+import AgendaPage from '../features/agenda/pages/AgendaPage';
 import ConsultorioPage from '../features/consultorio/pages/ConsultorioPage';
+import InicioPage from '../features/inicio/pages/InicioPage';
 import ExpedientePage from '../features/pacientes/pages/ExpedientePage';
 import PacientesPage from '../features/pacientes/pages/PacientesPage';
 import ComponentesPage from '../features/dev/pages/ComponentesPage';
@@ -54,7 +56,7 @@ export const router = createBrowserRouter([
         children: [
           {
             index: true,
-            element: <EnConstruccion titulo="Inicio" />,
+            element: <InicioPage />,
             handle: { titulo: 'Inicio' },
           },
           { path: 'pacientes', element: <PacientesPage />, handle: { titulo: 'Pacientes' } },
@@ -65,7 +67,7 @@ export const router = createBrowserRouter([
           },
           {
             path: 'agenda',
-            element: <EnConstruccion titulo="Agenda" />,
+            element: <AgendaPage />,
             handle: { titulo: 'Agenda' },
           },
           {

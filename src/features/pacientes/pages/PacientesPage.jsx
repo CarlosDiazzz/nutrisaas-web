@@ -23,7 +23,7 @@ export default function PacientesPage() {
   const [texto, setTexto] = useState(parametros.get('q') ?? '');
   const [estado, setEstado] = useState('ACTIVOS');
   const [pagina, setPagina] = useState(1);
-  const [creando, setCreando] = useState(false);
+  const [creando, setCreando] = useState(parametros.get('nuevo') === '1');
   const [aDarDeBaja, setADarDeBaja] = useState(null);
   const q = useDebounce(texto.trim(), RETRASO_BUSQUEDA_MS);
   const baja = useDarDeBajaPaciente();
