@@ -39,7 +39,6 @@ export default function AgendarCitaModal({
   cargando,
   errorServidor,
 }) {
-  const fecha = aFechaIso(inicio, zonaHoraria);
   const {
     register,
     handleSubmit,
@@ -49,13 +48,14 @@ export default function AgendarCitaModal({
     resolver: zodResolver(agendarCitaSchema),
     defaultValues: {
       pacienteId: undefined,
+      fecha: aFechaIso(inicio, zonaHoraria),
       horaInicio: formatearHora(inicio, zonaHoraria),
       horaFin: formatearHora(fin, zonaHoraria),
       motivo: '',
     },
   });
 
-  const agendar = (datos) =>
+  const agendar = ({ fecha, ...datos }) =>
     onAgendar({
       pacienteId: datos.pacienteId,
       inicio: aInstanteUtc(fecha, datos.horaInicio, zonaHoraria),
@@ -91,6 +91,12 @@ export default function AgendarCitaModal({
               onCambiar={(paciente) => field.onChange(paciente?.id)}
             />
           )}
+        />
+        <Input
+          etiqueta="Fecha *"
+          type="date"
+          error={errors.fecha?.message}
+          {...register('fecha')}
         />
         <div className="grid grid-cols-2 gap-x-3.5">
           <Input

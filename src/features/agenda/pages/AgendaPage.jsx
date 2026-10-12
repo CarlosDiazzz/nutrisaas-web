@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
 import Alert from '../../../shared/components/ui/Alert';
@@ -30,7 +30,7 @@ const proximaHoraCompleta = () =>
 
 export default function AgendaPage() {
   const navigate = useNavigate();
-  const [parametros] = useSearchParams();
+  const [parametros, setParametros] = useSearchParams();
   const { usuario } = useSession();
   const zona = usuario.consultorio.zonaHoraria;
   const calendario = useRef(null);
@@ -65,6 +65,20 @@ export default function AgendaPage() {
     [],
   );
 
+  // "?nueva=1" solo abre el modal una vez: se quita de la URL para que recargar no lo vuelva a abrir.
+  useEffect(() => {
+    if (parametros.get('nueva')) {
+      setParametros(
+        (actuales) => {
+          const siguientes = new URLSearchParams(actuales);
+          siguientes.delete('nueva');
+          return siguientes;
+        },
+        { replace: true },
+      );
+    }
+  }, [parametros, setParametros]);
+
   const citas = useCitas({ desde: rango.desde, hasta: rango.hasta, nutriologoId });
   const nutriologos = useNutriologos();
   const horarios = useHorariosAtencion();
@@ -78,9 +92,21 @@ export default function AgendaPage() {
     nutriologos.data?.find((nutriologo) => nutriologo.id === id)?.nombreCompleto;
 
   const agendar = (datos) =>
-    crear.mutate({ ...datos, nutriologoId }, { onSuccess: () => setNuevaCita(null) });
+    crear.mutate(
+      { ...datos, nutriologoId },
+      {
+        onSuccess: () => {
+          setNuevaCita(null);
+          // Se muestra la semana de la cita recién creada, aunque sea otro día.
+          api().gotoDate(new Date(datos.inicio));
+        },
+      },
+    );
 
-  const ocultos = useMemo(() => diasOcultos(horarios.data), [horarios.data]);
+  const ocultos = useMemo(
+    () => diasOcultos(horarios.data, citas.data, zona),
+    [horarios.data, citas.data, zona],
+  );
 
   const moverCita = useCallback(
     ({ cita, inicio, fin, revertir }) => {
