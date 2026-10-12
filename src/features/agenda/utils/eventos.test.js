@@ -53,12 +53,9 @@ describe('diasOcultos', () => {
     expect(diasOcultos([{ diaSemana: 1 }, { diaSemana: 5 }])).toEqual([0, 6]);
   });
 
-  it('muestra el día de una cita aunque sea fin de semana, según la zona del consultorio', () => {
-    const domingo = { inicio: '2027-02-14T16:00:00Z' }; // domingo 10:00 en México
-    const sabadoNocheEnUtcDomingo = { inicio: '2027-02-14T03:00:00Z' }; // sábado 21:00 en México
-
-    expect(diasOcultos([], [domingo], 'America/Mexico_City')).toEqual([6]);
-    expect(diasOcultos([], [sabadoNocheEnUtcDomingo], 'America/Mexico_City')).toEqual([0]);
+  it('muestra sábado y domingo cuando se pide expresamente', () => {
+    expect(diasOcultos([], true)).toEqual([]);
+    expect(diasOcultos([{ diaSemana: 1 }], true)).toEqual([]);
   });
 
   it('muestra el sábado o el domingo si el consultorio atiende ese día', () => {

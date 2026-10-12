@@ -15,6 +15,8 @@ const VISTAS = [
  * @param {string} props.vista Vista activa de FullCalendar.
  * @param {{id: number, nombreCompleto: string}[]} props.nutriologos
  * @param {number} props.nutriologoId
+ * @param {boolean} props.conFinDeSemana Si se muestran sábado y domingo.
+ * @param {(valor: boolean) => void} props.onCambiarFinDeSemana
  * @param {() => void} props.onAnterior
  * @param {() => void} props.onHoy
  * @param {() => void} props.onSiguiente
@@ -26,6 +28,8 @@ export default function AgendaToolbar({
   vista,
   nutriologos,
   nutriologoId,
+  conFinDeSemana,
+  onCambiarFinDeSemana,
   onAnterior,
   onHoy,
   onSiguiente,
@@ -62,6 +66,15 @@ export default function AgendaToolbar({
             </option>
           ))}
         </select>
+      </label>
+      <label className="flex h-[38px] cursor-pointer items-center gap-2 rounded-[9px] border border-borde bg-superficie px-3 text-[14px] font-semibold">
+        <input
+          type="checkbox"
+          checked={conFinDeSemana}
+          onChange={(evento) => onCambiarFinDeSemana(evento.target.checked)}
+          className="h-4 w-4 cursor-pointer accent-primario"
+        />
+        Fin de semana
       </label>
       {VISTAS.map(({ id, etiqueta }) => (
         <Button

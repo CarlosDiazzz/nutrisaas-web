@@ -50,6 +50,7 @@ export default function AgendaPage() {
   const [reprogramando, setReprogramando] = useState(false);
   const [cancelando, setCancelando] = useState(false);
   const [errorAlMover, setErrorAlMover] = useState(null);
+  const [conFinDeSemana, setConFinDeSemana] = useState(false);
 
   // FullCalendar avisa el rango en cada render; solo se guarda si de verdad cambió.
   const guardarRango = useCallback(
@@ -104,8 +105,8 @@ export default function AgendaPage() {
     );
 
   const ocultos = useMemo(
-    () => diasOcultos(horarios.data, citas.data, zona),
-    [horarios.data, citas.data, zona],
+    () => diasOcultos(horarios.data, conFinDeSemana),
+    [horarios.data, conFinDeSemana],
   );
 
   const moverCita = useCallback(
@@ -175,6 +176,8 @@ export default function AgendaPage() {
         onSiguiente={() => api().next()}
         onCambiarVista={(vista) => api().changeView(vista)}
         onCambiarNutriologo={setNutriologoId}
+        conFinDeSemana={conFinDeSemana}
+        onCambiarFinDeSemana={setConFinDeSemana}
       />
       {errorAlMover && <Alert className="mb-3">{errorAlMover}</Alert>}
       {citas.isError && <Alert className="mb-3">{citas.error.message}</Alert>}

@@ -13,8 +13,6 @@ export function citaAEvento(cita) {
   };
 }
 
-const DIAS_EN_INGLES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
 const DURACION_POR_DEFECTO_MINUTOS = 45;
 const MS_POR_MINUTO = 60_000;
 
@@ -26,16 +24,16 @@ export function finPorDefecto(inicioIso) {
 }
 
 /**
- * Días de la semana que se muestran (FullCalendar usa 0 = domingo). Por defecto, lunes a viernes;
- * se agrega cualquier día que tenga un bloque de atención (ISO: 1 = lunes … 7 = domingo)
- * o una cita, para que una cita en fin de semana no quede oculta.
+ * Días de la semana que se ocultan (FullCalendar usa 0 = domingo). Por defecto, lunes a viernes; se agrega
+ * cualquier día que tenga un bloque de atención (ISO: 1 = lunes … 7 = domingo). Con `conFinDeSemana` se
+ * muestran siempre sábado y domingo.
+ *
+ * Solo depende del horario y de la opción elegida, nunca de las citas cargadas: si dependiera de ellas,
+ * mostrar un día cambiaría el rango visible, que dispararía otra carga de citas y un ciclo de renders.
  */
-export function diasOcultos(horarios = [], citas = [], zonaHoraria = 'UTC') {
+export function diasOcultos(horarios = [], conFinDeSemana = false) {
+  if (conFinDeSemana) return [];
   const conAtencion = new Set(horarios.map((bloque) => bloque.diaSemana % 7));
-  const formato = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: zonaHoraria });
-  const conCitas = new Set(
-    citas.map((cita) => DIAS_EN_INGLES.indexOf(formato.format(new Date(cita.inicio)))),
-  );
-  const visibles = new Set([1, 2, 3, 4, 5, ...conAtencion, ...conCitas]);
+  const visibles = new Set([1, 2, 3, 4, 5, ...conAtencion]);
   return [0, 1, 2, 3, 4, 5, 6].filter((dia) => !visibles.has(dia));
 }
