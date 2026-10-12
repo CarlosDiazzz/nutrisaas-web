@@ -44,6 +44,7 @@ describe('AgendarCitaModal', () => {
     renderizar();
 
     expect(screen.getByText('Martes 16 de febrero de 2027')).toBeInTheDocument();
+    expect(screen.getByLabelText('Fecha *')).toHaveValue('2027-02-16');
     expect(screen.getByLabelText('Hora de inicio *')).toHaveValue('10:00');
     expect(screen.getByLabelText('Hora de fin *')).toHaveValue('10:45');
   });
@@ -73,6 +74,35 @@ describe('AgendarCitaModal', () => {
       fin: '2027-02-16T17:00:00.000Z',
       motivo: 'Seguimiento',
     });
+  });
+
+  it('permite elegir otra fecha y la usa al convertir los horarios a UTC', async () => {
+    const alAgendar = renderizar();
+    await userEvent.type(screen.getByRole('combobox', { name: 'Paciente *' }), 'Ana');
+    await userEvent.click(await screen.findByRole('button', { name: 'Ana López Ruiz' }));
+
+    await userEvent.clear(screen.getByLabelText('Fecha *'));
+    await userEvent.type(screen.getByLabelText('Fecha *'), '2027-03-01');
+    await userEvent.click(screen.getByRole('button', { name: 'Agendar' }));
+
+    expect(alAgendar).toHaveBeenCalledWith(
+      expect.objectContaining({
+        inicio: '2027-03-01T16:00:00.000Z',
+        fin: '2027-03-01T16:45:00.000Z',
+      }),
+    );
+  });
+
+  it('exige la fecha', async () => {
+    const alAgendar = renderizar();
+    await userEvent.type(screen.getByRole('combobox', { name: 'Paciente *' }), 'Ana');
+    await userEvent.click(await screen.findByRole('button', { name: 'Ana López Ruiz' }));
+
+    await userEvent.clear(screen.getByLabelText('Fecha *'));
+    await userEvent.click(screen.getByRole('button', { name: 'Agendar' }));
+
+    expect(await screen.findByText('La fecha es obligatoria')).toBeInTheDocument();
+    expect(alAgendar).not.toHaveBeenCalled();
   });
 
   it('rechaza una hora de fin que no es posterior a la de inicio', async () => {

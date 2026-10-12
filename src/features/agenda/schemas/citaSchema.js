@@ -8,6 +8,7 @@ const finPosterior = (datos) =>
 export const agendarCitaSchema = z
   .object({
     pacienteId: z.number({ message: 'Elige un paciente' }),
+    fecha: z.string().min(1, 'La fecha es obligatoria'),
     horaInicio: horaValida('La hora de inicio es obligatoria'),
     horaFin: horaValida('La hora de fin es obligatoria'),
     motivo: z.string().max(255, 'El motivo no puede pasar de 255 caracteres'),

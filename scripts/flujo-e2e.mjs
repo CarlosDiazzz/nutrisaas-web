@@ -221,6 +221,10 @@ try {
   paso('consulta desde la cita: la cita queda atendida y el expediente muestra el IMC 25.7');
 
   // 13. Empalme: el mensaje nombra al paciente con el que choca
+  await pagina.reload();
+  await pagina.getByRole('heading', { name: /\d de \w+ de \d{4}/ }).waitFor();
+  assert.equal(await pagina.getByRole('dialog').count(), 0);
+  paso('agenda: recargar después de agendar no vuelve a abrir el formulario');
   await pagina.getByRole('link', { name: 'Inicio' }).click();
   await pagina.getByRole('button', { name: 'Nueva cita' }).click();
   await seleccionarPaciente('Ana');
