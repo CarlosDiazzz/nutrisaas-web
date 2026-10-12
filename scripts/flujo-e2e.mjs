@@ -1,5 +1,5 @@
 // Recorrido de extremo a extremo contra el stack real (backend + base de datos + web).
-// Uso: node scripts/flujo-e2e.mjs [--base http://localhost:5173] [--mailpit http://localhost:8025]
+// Uso: node scripts/flujo-e2e.mjs [--base http://localhost:5173] [--api http://localhost:8082] [--mailpit http://localhost:8025]
 // Crea un consultorio nuevo con datos únicos, así que se puede repetir sin limpiar la base.
 import assert from 'node:assert/strict';
 
@@ -12,6 +12,8 @@ const valor = (nombre, porDefecto) => {
 };
 const BASE = valor('--base', 'http://localhost:5173');
 const MAILPIT = valor('--mailpit', 'http://localhost:8025');
+const API = valor('--api', 'http://localhost:8082');
+const NOMBRE_CONSULTORIO_EDITADO = 'Consultorio E2E Editado';
 const MARCA = Date.now();
 const CORREO = `e2e-${MARCA}@prueba.mx`;
 const CORREO_PACIENTE = `ana.${MARCA}@correo.com`;
@@ -68,10 +70,13 @@ try {
 
   // 3. Mi consultorio (HU-13)
   await pagina.getByRole('link', { name: 'Mi consultorio' }).click();
+  await pagina.getByLabel('Nombre del consultorio').fill(NOMBRE_CONSULTORIO_EDITADO);
   await pagina.getByLabel('Teléfono').fill('951 100 2030');
   await pagina.getByLabel('Dirección').fill('Calle Macedonio Alcalá 100');
+  await pagina.getByLabel('Cédula profesional').fill(String(10_000_000 + (MARCA % 80_000_000)));
   await pagina.getByRole('button', { name: 'Guardar cambios' }).click();
   await pagina.getByText('Los cambios se guardaron correctamente.').waitFor();
+  await pagina.getByText(`${NOMBRE_CONSULTORIO_EDITADO} · Nutriólogo`).waitFor();
   await pagina.getByRole('button', { name: 'Agregar bloque' }).click();
   await pagina.getByRole('dialog').getByRole('button', { name: 'Agregar' }).click();
   await pagina.getByRole('cell', { name: 'Lunes', exact: true }).waitFor();
@@ -115,6 +120,27 @@ try {
   await pagina.getByRole('button', { name: 'Guardar paciente' }).click();
   await pagina.waitForURL('**/nutriologo/pacientes/*?tab=antecedentes');
   paso('paciente: valida teléfono y consentimiento, y se crea con su expediente');
+
+  // 6b. Aislamiento: el nutriólogo de otro consultorio recibe 404 al pedir ese paciente
+  const idPaciente = pagina.url().match(/pacientes\/(\d+)/)[1];
+  const otro = await (
+    await fetch(`${API}/api/auth/registro`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        consultorio: 'Otro consultorio',
+        nombre: 'Otro',
+        primerApellido: 'Nutriólogo',
+        email: `otro-${MARCA}@prueba.mx`,
+        password: CONTRASENA,
+      }),
+    })
+  ).json();
+  const intento = await fetch(`${API}/api/pacientes/${idPaciente}`, {
+    headers: { Authorization: `Bearer ${otro.tokenAcceso}` },
+  });
+  assert.equal(intento.status, 404);
+  paso('aislamiento: el nutriólogo de otro consultorio recibe 404 al consultar este paciente');
 
   // 7. Antecedentes y alergias (HU-09)
   await pagina.getByLabel('Antecedentes heredofamiliares').fill('Madre con diabetes tipo 2.');
@@ -168,6 +194,17 @@ try {
   await pagina.locator('.fc-event.evento-confirmada').first().waitFor();
   paso('agenda: confirmar la cita la pinta como confirmada');
 
+  // 11b. Reprogramar arrastrando la cita una hora hacia abajo
+  const eventoConfirmado = pagina.locator('.fc-event.evento-confirmada').first();
+  const caja = await eventoConfirmado.boundingBox();
+  const PIXELES_POR_HORA = 58;
+  await pagina.mouse.move(caja.x + caja.width / 2, caja.y + 10);
+  await pagina.mouse.down();
+  await pagina.mouse.move(caja.x + caja.width / 2, caja.y + 10 + PIXELES_POR_HORA, { steps: 12 });
+  await pagina.mouse.up();
+  await pagina.locator('.fc-event', { hasText: '11:00 – 11:45' }).first().waitFor();
+  paso('agenda: arrastrar la cita una hora hacia abajo la reprograma a las 11:00');
+
   // 12. Iniciar consulta desde la cita (HU-10 + HU-11)
   await pagina.locator('.fc-event.evento-confirmada').first().click();
   await pagina.getByRole('button', { name: 'Iniciar consulta' }).click();
@@ -203,10 +240,46 @@ try {
   // 14. El recordatorio llega a Mailpit (la tarea corre cada pocos segundos en este entorno de prueba)
   const correo = await esperarCorreo(CORREO_PACIENTE);
   assert.match(correo.Subject, /^Recordatorio de tu cita/);
-  paso(`recordatorio: llegó a Mailpit con el asunto "${correo.Subject}"`);
+  assert.equal(correo.From.Name, NOMBRE_CONSULTORIO_EDITADO);
+  paso(
+    `recordatorio: llegó a Mailpit con el asunto "${correo.Subject}", a nombre del consultorio editado`,
+  );
+  // La tarea sigue corriendo: pasado un ciclo completo no debe haber un segundo correo.
+  await new Promise((resolver) => setTimeout(resolver, 20_000));
+  const { messages: recibidos } = await (
+    await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${CORREO_PACIENTE}`)}`)
+  ).json();
+  assert.equal(recibidos.length, 1);
+  paso('recordatorio: se envió una sola vez aunque la tarea siguió ejecutándose');
   await pagina.getByRole('link', { name: 'Inicio' }).click();
   await pagina.getByText('Recordatorios enviados hoy').waitFor();
   paso('inicio: muestra los indicadores y las citas del día');
+
+  // 15. Editar y dar de baja un paciente (HU-08)
+  await pagina.getByRole('link', { name: 'Pacientes' }).click();
+  await pagina.getByRole('button', { name: 'Nuevo paciente' }).click();
+  await pagina.getByLabel('Nombre(s) *').fill('Daniel');
+  await pagina.getByLabel('Primer apellido *').fill('Ramírez');
+  await pagina.getByLabel('Fecha de nacimiento *').fill('2000-01-05');
+  await pagina.getByLabel('Sexo *').selectOption('M');
+  await pagina.getByText('El paciente leyó el aviso de privacidad').click();
+  await pagina.getByRole('button', { name: 'Guardar paciente' }).click();
+  await pagina.waitForURL('**/nutriologo/pacientes/*?tab=antecedentes');
+  await pagina.getByRole('tab', { name: 'Datos generales' }).click();
+  await pagina.getByLabel('Teléfono').fill('951 678 9012');
+  await pagina.getByRole('button', { name: 'Guardar cambios' }).click();
+  await pagina.getByText('Los cambios se guardaron correctamente.').waitFor();
+  await pagina.getByRole('button', { name: 'Dar de baja' }).click();
+  await pagina
+    .getByRole('dialog', { name: 'Dar de baja al paciente' })
+    .getByRole('button', { name: 'Dar de baja' })
+    .click();
+  await pagina.waitForURL('**/nutriologo/pacientes');
+  await pagina.getByLabel('Buscar por nombre o apellidos').fill('Ramírez');
+  await pagina.getByText('No se encontraron pacientes').waitFor();
+  await pagina.getByLabel('Filtrar por estado').selectOption('BAJA');
+  await pagina.getByRole('cell', { name: 'Daniel Ramírez', exact: true }).waitFor();
+  paso('pacientes: editar el teléfono y dar de baja; el paciente solo aparece en "Dados de baja"');
 
   assert.deepEqual(errores, [], `Errores en la página: ${errores.join(' | ')}`);
   paso('sin errores de JavaScript en la consola de la página');
