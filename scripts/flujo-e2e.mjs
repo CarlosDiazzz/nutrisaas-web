@@ -226,8 +226,8 @@ try {
   assert.equal(await pagina.getByRole('dialog').count(), 0);
   paso('agenda: recargar después de agendar no vuelve a abrir el formulario');
   await pagina.getByRole('checkbox', { name: 'Fin de semana' }).check();
-  await pagina.getByRole('columnheader', { name: /^Sáb \d+/ }).waitFor();
-  await pagina.getByRole('columnheader', { name: /^Dom \d+/ }).waitFor();
+  await pagina.getByText(/^Sáb \d+$/).waitFor();
+  await pagina.getByText(/^Dom \d+$/).waitFor();
   await pagina.getByRole('checkbox', { name: 'Fin de semana' }).uncheck();
   paso('agenda: la opción «Fin de semana» muestra y oculta sábado y domingo sin errores');
   await pagina.getByRole('link', { name: 'Inicio' }).click();
