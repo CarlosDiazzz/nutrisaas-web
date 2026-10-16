@@ -24,3 +24,12 @@ export function useAlimentos(filtros) {
     placeholderData: keepPreviousData,
   });
 }
+
+/** Unidades de medida (medida casera): no cambian mientras la aplicación está abierta. */
+export function useUnidades() {
+  return useQuery({
+    queryKey: ['catalogo', 'unidades'],
+    queryFn: catalogoService.listarUnidades,
+    staleTime: Infinity,
+  });
+}

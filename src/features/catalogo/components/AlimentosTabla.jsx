@@ -1,3 +1,4 @@
+import Button from '../../../shared/components/ui/Button';
 import Table from '../../../shared/components/ui/Table';
 import {
   etiquetaDeSubgrupo,
@@ -6,13 +7,17 @@ import {
   formatearPorcion,
 } from '../utils/formato';
 
+import FuenteBadge from './FuenteBadge';
+
 /**
  * Tabla de alimentos del catálogo (solo lectura).
  * @param {object} props
  * @param {object[]} props.alimentos
  * @param {boolean} [props.cargando]
+ * @param {(alimento: object) => void} [props.onEditar] Solo para alimentos del consultorio.
+ * @param {(alimento: object) => void} [props.onDesactivar] Solo para alimentos del consultorio.
  */
-export default function AlimentosTabla({ alimentos, cargando }) {
+export default function AlimentosTabla({ alimentos, cargando, onEditar, onDesactivar }) {
   const columnas = [
     { clave: 'nombre', encabezado: 'Alimento', render: (a) => <b>{a.nombre}</b> },
     {
@@ -22,7 +27,7 @@ export default function AlimentosTabla({ alimentos, cargando }) {
     },
     {
       clave: 'porcion',
-      encabezado: 'Porción (1 equivalente)',
+      encabezado: 'Porción (1 eq.)',
       render: (a) => formatearPorcion(a.cantidad, a.unidad),
     },
     {
@@ -31,9 +36,37 @@ export default function AlimentosTabla({ alimentos, cargando }) {
       render: (a) => (a.pesoNetoG == null ? '—' : formatearNumero(a.pesoNetoG)),
     },
     {
+      clave: 'fuente',
+      encabezado: 'Fuente',
+      render: (a) => <FuenteBadge fuente={a.fuente} />,
+    },
+    {
       clave: 'aporte',
-      encabezado: 'kcal / P / L / HC por equivalente',
+      encabezado: 'kcal / P / L / HC',
       render: (a) => <span className="text-texto-suave">{formatearAporte(a.subgrupo)}</span>,
+    },
+    {
+      clave: 'acciones',
+      encabezado: '',
+      render: (a) =>
+        a.delConsultorio && (
+          <div className="flex justify-end gap-2">
+            <Button
+              variante="secundario"
+              aria-label={`Editar ${a.nombre}`}
+              onClick={() => onEditar?.(a)}
+            >
+              Editar
+            </Button>
+            <Button
+              variante="peligro"
+              aria-label={`Desactivar ${a.nombre}`}
+              onClick={() => onDesactivar?.(a)}
+            >
+              Desactivar
+            </Button>
+          </div>
+        ),
     },
   ];
 
