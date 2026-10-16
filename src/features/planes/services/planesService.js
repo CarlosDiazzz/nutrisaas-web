@@ -1,0 +1,67 @@
+import { httpClient } from '../../../api/httpClient';
+
+export const planesService = {
+  async listarDelPaciente(pacienteId) {
+    const { data } = await httpClient.get(`/api/pacientes/${pacienteId}/planes`);
+    return data;
+  },
+
+  async crear(pacienteId, solicitud) {
+    const { data } = await httpClient.post(`/api/pacientes/${pacienteId}/planes`, solicitud);
+    return data;
+  },
+
+  async obtener(id) {
+    const { data } = await httpClient.get(`/api/planes/${id}`);
+    return data;
+  },
+
+  async guardarRequerimiento(id, solicitud) {
+    const { data } = await httpClient.put(`/api/planes/${id}`, solicitud);
+    return data;
+  },
+
+  async obtenerDistribucion(id) {
+    const { data } = await httpClient.get(`/api/planes/${id}/distribucion`);
+    return data;
+  },
+
+  async guardarDistribucion(id, celdas) {
+    const { data } = await httpClient.put(`/api/planes/${id}/distribucion`, { celdas });
+    return data;
+  },
+
+  async activar(id, desde) {
+    const { data } = await httpClient.post(`/api/planes/${id}/activar`, { desde });
+    return data;
+  },
+
+  /** Vista previa del requerimiento: no guarda nada. */
+  async calcularRequerimiento(solicitud) {
+    const { data } = await httpClient.post('/api/calculos/requerimiento', solicitud);
+    return data;
+  },
+
+  // Datos de apoyo del editor. Se piden aquí (y no desde otros features) para respetar los límites entre features.
+  async obtenerPaciente(pacienteId) {
+    const { data } = await httpClient.get(`/api/pacientes/${pacienteId}`);
+    return data;
+  },
+
+  async listarConsultas(pacienteId) {
+    const { data } = await httpClient.get(`/api/pacientes/${pacienteId}/consultas`, {
+      params: { page: 0, size: 50 },
+    });
+    return data;
+  },
+
+  async listarGrupos() {
+    const { data } = await httpClient.get('/api/catalogo/grupos');
+    return data;
+  },
+
+  async listarTiemposComida() {
+    const { data } = await httpClient.get('/api/catalogo/tiempos-comida');
+    return data;
+  },
+};

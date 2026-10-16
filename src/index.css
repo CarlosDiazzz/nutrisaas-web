@@ -49,6 +49,13 @@
   --color-alerta-exito-fondo: #e3f4ea;
   --color-alerta-exito-texto: #1e6b47;
   --color-alerta-exito-borde: #bfe3cd;
+  --color-alerta-aviso-fondo: #fdf2dc;
+  --color-alerta-aviso-texto: #8a5a0b;
+  --color-alerta-aviso-borde: #f0d9a8;
+  --color-paso-completado: #e3f4ea;
+  --color-paso-pendiente: #eef1ef;
+  --color-seleccion: #f3faf6;
+  --color-advertencia: #d4a017;
 
   --shadow-modal: 0 20px 50px rgba(0, 0, 0, 0.25);
 }

@@ -5,6 +5,7 @@ import Alert from '../../../shared/components/ui/Alert';
 import Card from '../../../shared/components/ui/Card';
 import Esqueleto from '../../../shared/components/ui/Esqueleto';
 import Tabs from '../../../shared/components/ui/Tabs';
+import PlanesPacienteTab from '../../planes/components/PlanesPacienteTab';
 import { formatearDiaYHora } from '../../../shared/utils/fechas';
 import { useSession } from '../../auth/hooks/useSession';
 import AntecedentesTab from '../components/AntecedentesTab';
@@ -95,11 +96,7 @@ export default function ExpedientePage() {
       {pestana === 'antecedentes' && <AntecedentesTab pacienteId={id} />}
       {pestana === 'consultas' && <ConsultasTab pacienteId={id} zonaHoraria={zona} />}
       {pestana === 'planes' && (
-        <Card>
-          <p className="py-6 text-center text-texto-suave">
-            Los planes de alimentación estarán disponibles próximamente.
-          </p>
-        </Card>
+        <PlanesPacienteTab pacienteId={id} puedeCrear={paciente.data.activo} />
       )}
       {consultaAbierta && (
         <NuevaConsultaModal
