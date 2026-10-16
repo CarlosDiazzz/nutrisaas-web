@@ -23,6 +23,7 @@ const clasesBoton = (activa) =>
  * @param {string} props.nombrePlural Por ejemplo "pacientes".
  * @param {(pagina: number) => void} props.onCambiar
  * @param {number} [props.cantidadEnPagina] Elementos que realmente trae la página (por defecto, `tamano`).
+ * @param {boolean} [props.conResumen] Muestra "Mostrando X–Y de Z" (por defecto sí).
  * @param {string} [props.className] Clases de separación del contenedor.
  */
 export default function Paginacion({
@@ -32,6 +33,7 @@ export default function Paginacion({
   nombrePlural,
   onCambiar,
   cantidadEnPagina,
+  conResumen = true,
   className = 'mt-3.5',
 }) {
   const totalPaginas = Math.max(1, Math.ceil(total / tamano));
@@ -40,9 +42,11 @@ export default function Paginacion({
 
   return (
     <div className={`flex items-center justify-between ${className}`}>
-      <span className="text-texto-suave">
-        Mostrando {desde}–{hasta} de {total} {nombrePlural}
-      </span>
+      {conResumen && (
+        <span className="text-texto-suave">
+          Mostrando {desde}–{hasta} de {total} {nombrePlural}
+        </span>
+      )}
       <nav aria-label="Paginación" className="flex items-center gap-1.5">
         <button
           type="button"

@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate } from 'react-router-dom';
 
 import LoginPage from '../features/auth/pages/LoginPage';
 import RegistroPage from '../features/auth/pages/RegistroPage';
+import AlimentosPage from '../features/catalogo/pages/AlimentosPage';
 import AgendaPage from '../features/agenda/pages/AgendaPage';
 import ConsultorioPage from '../features/consultorio/pages/ConsultorioPage';
 import InicioPage from '../features/inicio/pages/InicioPage';
@@ -77,7 +78,7 @@ export const router = createBrowserRouter([
           },
           {
             path: 'alimentos',
-            element: <EnConstruccion titulo="Alimentos SMAE" />,
+            element: <AlimentosPage />,
             handle: { titulo: 'Alimentos SMAE' },
           },
           {
