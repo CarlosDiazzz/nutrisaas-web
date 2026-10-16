@@ -61,7 +61,7 @@ async function capturarCorreo(navegador, { api, mailpit, salida }) {
 
 async function capturar(navegador, { base, salida }, nombre, definicion) {
   const contexto = await navegador.newContext({
-    viewport: VIEWPORT,
+    viewport: definicion.viewport ?? VIEWPORT,
     deviceScaleFactor: ESCALA,
     locale: 'es-MX',
     timezoneId: 'America/Mexico_City',

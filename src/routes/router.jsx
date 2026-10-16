@@ -8,6 +8,7 @@ import ConsultorioPage from '../features/consultorio/pages/ConsultorioPage';
 import InicioPage from '../features/inicio/pages/InicioPage';
 import ExpedientePage from '../features/pacientes/pages/ExpedientePage';
 import PacientesPage from '../features/pacientes/pages/PacientesPage';
+import PlanEditorPage from '../features/planes/pages/PlanEditorPage';
 import ComponentesPage from '../features/dev/pages/ComponentesPage';
 import { env } from '../config/env';
 import AdminLayout from '../layouts/AdminLayout';
@@ -65,6 +66,11 @@ export const router = createBrowserRouter([
             path: 'pacientes/:id',
             element: <ExpedientePage />,
             handle: { titulo: 'Expediente del paciente' },
+          },
+          {
+            path: 'pacientes/:id/planes/:planId',
+            element: <PlanEditorPage />,
+            handle: { titulo: 'Plan de alimentación' },
           },
           {
             path: 'agenda',
