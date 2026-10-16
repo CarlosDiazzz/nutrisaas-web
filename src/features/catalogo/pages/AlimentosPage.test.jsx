@@ -8,7 +8,12 @@ import { catalogoService } from '../services/catalogoService';
 import AlimentosPage from './AlimentosPage';
 
 vi.mock('../services/catalogoService', () => ({
-  catalogoService: { listarGrupos: vi.fn(), listarAlimentos: vi.fn() },
+  catalogoService: {
+    listarGrupos: vi.fn(),
+    listarAlimentos: vi.fn(),
+    listarUnidades: vi.fn(),
+    eliminarAlimento: vi.fn(),
+  },
 }));
 
 const subgrupo = (id, grupoId, nombre, kcal, p, l, hc) => ({
@@ -43,6 +48,8 @@ const TORTILLA = {
   pesoNetoG: 30,
   subgrupo: GRUPOS[1].subgrupos[0],
   grupoNombre: 'Cereales y tubérculos',
+  fuente: 'SMAE',
+  delConsultorio: false,
 };
 const POLLO = {
   id: 2,
@@ -52,6 +59,8 @@ const POLLO = {
   pesoNetoG: 30,
   subgrupo: GRUPOS[2].subgrupos[0],
   grupoNombre: 'Alimentos de origen animal',
+  fuente: 'SMAE',
+  delConsultorio: false,
 };
 const pagina = (contenido, total = contenido.length) => ({
   contenido,
@@ -76,6 +85,59 @@ describe('AlimentosPage', () => {
     vi.resetAllMocks();
     catalogoService.listarGrupos.mockResolvedValue(GRUPOS);
     catalogoService.listarAlimentos.mockResolvedValue(pagina([TORTILLA, POLLO]));
+    catalogoService.listarUnidades.mockResolvedValue([]);
+  });
+
+  it('marca la fuente de cada alimento y solo ofrece editar los del consultorio', async () => {
+    const propio = {
+      ...TORTILLA,
+      id: 7,
+      nombre: 'Tamal de rajas',
+      fuente: 'PROPIO',
+      delConsultorio: true,
+    };
+    catalogoService.listarAlimentos.mockResolvedValue(pagina([TORTILLA, propio]));
+    renderizar();
+
+    await screen.findByText('Tamal de rajas');
+
+    expect(screen.getByText('SMAE')).toBeInTheDocument();
+    expect(screen.getByText('Propio')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Editar Tamal de rajas' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Editar Tortilla de maíz' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('el botón «Agregar alimento» abre el modal de importación', async () => {
+    renderizar();
+    await screen.findByText('Tortilla de maíz');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Agregar alimento' }));
+
+    expect(screen.getByRole('dialog', { name: 'Agregar alimento' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Buscar en USDA' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+  });
+
+  it('desactivar pide confirmación y llama al servicio', async () => {
+    const propio = {
+      ...TORTILLA,
+      id: 7,
+      nombre: 'Tamal de rajas',
+      fuente: 'PROPIO',
+      delConsultorio: true,
+    };
+    catalogoService.listarAlimentos.mockResolvedValue(pagina([propio]));
+    catalogoService.eliminarAlimento.mockResolvedValue();
+    renderizar();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Desactivar Tamal de rajas' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Desactivar' }));
+
+    await waitFor(() => expect(catalogoService.eliminarAlimento).toHaveBeenCalledWith(7));
   });
 
   it('muestra los alimentos con porción, peso neto y aporte por equivalente', async () => {
