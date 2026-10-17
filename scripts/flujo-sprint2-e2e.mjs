@@ -127,7 +127,10 @@ try {
     .getByPlaceholder(/Buscar/)
     .first()
     .fill('Ana');
-  await pagina.getByRole('row', { name: /Ana López Ruiz/ }).getByRole('button', { name: 'Ver' }).click();
+  await pagina
+    .getByRole('row', { name: /Ana López Ruiz/ })
+    .getByRole('button', { name: 'Ver' })
+    .click();
   await pagina.waitForURL(`**/pacientes/${ana.id}`);
   paso('2. Se abrió el expediente de Ana López Ruiz');
 

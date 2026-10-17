@@ -32,6 +32,12 @@ const ID_FORMULARIO = 'formulario-requerimiento';
 const KCAL_POR_G = { proteina: 4, lipidos: 9, hidratos: 4 };
 const SEXOS = { F: 'Femenino', M: 'Masculino' };
 
+// Mifflin-St Jeor primero, como en el diseño; una fórmula nueva (sin entrada en FORMULAS_GEB) va al final.
+const ordenarFormulas = (formulas) => {
+  const orden = Object.keys(FORMULAS_GEB);
+  const posicion = (codigo) => (orden.includes(codigo) ? orden.indexOf(codigo) : orden.length);
+  return [...formulas].sort((a, b) => posicion(a.codigo) - posicion(b.codigo));
+};
 const aTexto = (valor) => (valor == null ? '' : String(valor));
 const gramos = (kcal, pct, kcalPorG) => (Number(kcal) * Number(pct)) / 100 / kcalPorG;
 
@@ -163,7 +169,7 @@ export default function RequerimientoPaso({ plan, paciente, zonaHoraria, onGuard
               </dl>
               <h3 className="mb-2.5 text-[16px] font-bold">Ecuación de gasto energético basal</h3>
               <div role="radiogroup" aria-label="Fórmula del GEB">
-                {(previa?.gebPorFormula ?? []).map((formula) => (
+                {ordenarFormulas(previa?.gebPorFormula ?? []).map((formula) => (
                   <OpcionSeleccionable
                     key={formula.codigo}
                     nombre={formula.nombre}

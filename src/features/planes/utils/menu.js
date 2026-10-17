@@ -54,8 +54,10 @@ const ETIQUETAS_CORTAS = {
 export const etiquetaCorta = (nombreSubgrupo, nombreGrupo) =>
   (ETIQUETAS_CORTAS[nombreGrupo] ?? ((nombre) => nombre))(nombreSubgrupo);
 
-/** Subtítulo de la tarjeta del catálogo: "Cereales sin grasa", "AOA muy bajo", "AOA moderado". */
+/** Subtítulo de la tarjeta del catálogo: "Cereales sin grasa", "AOA muy bajo", "Aceites sin proteína". */
 export function etiquetaDeTarjeta(nombreSubgrupo, nombreGrupo) {
+  if (nombreGrupo === 'Aceites y grasas')
+    return nombreSubgrupo.replace('Aceites y grasas', 'Aceites');
   if (nombreGrupo !== 'Alimentos de origen animal') return nombreSubgrupo;
   return `AOA ${nombreSubgrupo.split(' aporte')[0].toLowerCase()}`;
 }

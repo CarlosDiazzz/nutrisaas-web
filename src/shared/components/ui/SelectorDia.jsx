@@ -15,7 +15,7 @@ export default function SelectorDia({ dias, activo, onCambiar }) {
           aria-pressed={numero === activo}
           aria-label={nombre}
           onClick={() => onCambiar(numero)}
-          className={`cursor-pointer rounded-[8px] border px-3 py-1.5 text-[13px] font-semibold ${numero === activo ? 'border-primario bg-primario text-white' : 'border-borde bg-superficie text-texto hover:bg-tabla-encabezado'}`}
+          className={`cursor-pointer rounded-[8px] border px-3 py-1.5 text-[13px] font-semibold ${numero === activo ? 'border-primario bg-primario text-white' : 'border-transparent bg-transparent text-texto-suave hover:bg-tabla-encabezado'}`}
         >
           {corto}
         </button>

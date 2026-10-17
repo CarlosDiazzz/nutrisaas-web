@@ -2,8 +2,7 @@ import Table from '../../../shared/components/ui/Table';
 import { formatearDecimal } from '../../../shared/utils/numeros';
 import { formatearReparto } from '../utils/plan';
 
-const accion =
-  'cursor-pointer text-primario hover:underline disabled:cursor-not-allowed disabled:opacity-60';
+const accion = 'cursor-pointer text-texto-suave hover:text-primario hover:underline';
 
 /**
  * Plantillas del consultorio. Todos las usan y las duplican; editar y eliminar solo el autor.
