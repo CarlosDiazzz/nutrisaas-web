@@ -1,1 +1,69 @@
 @import 'tailwindcss';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+
+/* Tokens del sistema de diseño (sprint1/diseno/SISTEMA_DE_DISENO.md, sección 1). */
+@theme {
+  --font-sans: 'Inter', sans-serif;
+
+  --color-primario: #2e7d5b;
+  --color-primario-oscuro: #276b4d;
+  --color-primario-claro: #e6f2ec;
+  --color-lateral: #183d2e;
+  --color-lateral-texto: #d8e8df;
+  --color-lateral-secundario: #9fc2b0;
+  --color-avatar: #5bc28f;
+  --color-avatar-texto: #10291f;
+  --color-fondo: #f3f6f4;
+  --color-superficie: #ffffff;
+  --color-superficie-suave: #f8faf9;
+  --color-borde: #dde3df;
+  --color-borde-input: #cfd8d3;
+  --color-texto: #1f2933;
+  --color-texto-suave: #6b7280;
+  --color-texto-placeholder: #9aa5a0;
+  --color-etiqueta: #374151;
+  --color-tabla-encabezado: #f6f8f7;
+  --color-tabla-linea: #eef1ef;
+  --color-peligro: #c0392b;
+  --color-peligro-fondo: #fff6f5;
+  --color-peligro-borde: #f0c6c0;
+  --color-fondo-login: #eef4f0;
+
+  --color-ok-fondo: #e3f4ea;
+  --color-ok-texto: #1e6b47;
+  --color-aviso-fondo: #fdf2dc;
+  --color-aviso-texto: #8a5a0b;
+  --color-info-fondo: #e7eefc;
+  --color-info-texto: #1d4ed8;
+  --color-neutro-fondo: #eef0ef;
+  --color-neutro-texto: #4b5563;
+  --color-error-fondo: #fdecea;
+  --color-error-texto: #a5281b;
+
+  --color-alerta-error-fondo: #fdecea;
+  --color-alerta-error-texto: #8c2318;
+  --color-alerta-error-borde: #f5c6c0;
+  --color-alerta-exito-fondo: #e3f4ea;
+  --color-alerta-exito-texto: #1e6b47;
+  --color-alerta-exito-borde: #bfe3cd;
+  --color-alerta-aviso-fondo: #fdf2dc;
+  --color-alerta-aviso-texto: #8a5a0b;
+  --color-alerta-aviso-borde: #f0d9a8;
+  --color-paso-completado: #e3f4ea;
+  --color-paso-pendiente: #eef1ef;
+  --color-seleccion: #f3faf6;
+  --color-advertencia: #d4a017;
+
+  --shadow-modal: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+body {
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-size: 14px;
+  /* Las maquetas usan el interlineado normal de la fuente, no el 1.5 de Tailwind. */
+  line-height: normal;
+}
