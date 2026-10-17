@@ -8,7 +8,7 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const login = useLogin();
 
-  // TODO: redirigir según el rol cuando exista el panel de administración.
+  // Mientras no exista el panel de administración, todos los usuarios entran al panel del nutriólogo.
   const manejarEnvio = (credenciales) =>
     login.mutate(credenciales, { onSuccess: () => navigate('/nutriologo') });
 
