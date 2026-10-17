@@ -12,6 +12,7 @@ import { useSession } from '../../auth/hooks/useSession';
 import DistribucionPaso from '../components/DistribucionPaso';
 import MenuPaso from '../components/MenuPaso';
 import NuevoPlanModal from '../components/NuevoPlanModal';
+import VistaPreviaPaso from '../components/VistaPreviaPaso';
 import RequerimientoPaso from '../components/RequerimientoPaso';
 import { useDuplicarPlan, usePacienteDelPlan, usePlan } from '../hooks/usePlanes';
 
@@ -65,6 +66,14 @@ export default function PlanEditorPage() {
     : [`${paciente.data.edad} años`, SEXOS[paciente.data.sexo], plan.data.nombre]
         .filter(Boolean)
         .join(' · ');
+  const duplicarParaEditar = () =>
+    duplicar.mutate(
+      { id: plan.data.id, pacienteId: plan.data.pacienteId },
+      {
+        onSuccess: (copia) =>
+          navigate(`/nutriologo/pacientes/${plan.data.pacienteId}/planes/${copia.id}`),
+      },
+    );
   const guardarComoPlantilla = ({ nombre }) =>
     duplicar.mutate(
       { id: plan.data.id, comoPlantilla: true, nombre },
@@ -79,9 +88,20 @@ export default function PlanEditorPage() {
         insignia={<Badge variante={plan.data.estadoVariante}>{plan.data.estadoEtiqueta}</Badge>}
         acciones={
           esPlantilla ? undefined : (
-            <Button variante="secundario" onClick={() => setGuardandoPlantilla(true)}>
-              Guardar como plantilla
-            </Button>
+            <>
+              {!plan.data.editable && (
+                <Button
+                  variante="secundario"
+                  cargando={duplicar.isPending}
+                  onClick={duplicarParaEditar}
+                >
+                  Duplicar para editar
+                </Button>
+              )}
+              <Button variante="secundario" onClick={() => setGuardandoPlantilla(true)}>
+                Guardar como plantilla
+              </Button>
+            </>
           )
         }
       />
@@ -120,10 +140,13 @@ export default function PlanEditorPage() {
       {paso === 3 && (
         <MenuPaso plan={plan.data} onAtras={() => irAlPaso(2)} onContinuar={() => irAlPaso(4)} />
       )}
-      {paso > 3 && (
-        <Card>
-          <p className="py-6 text-center text-texto-suave">Disponible próximamente.</p>
-        </Card>
+      {paso === 4 && (
+        <VistaPreviaPaso
+          plan={plan.data}
+          pacienteNombre={esPlantilla ? '' : paciente.data.nombreCompleto}
+          usuario={usuario}
+          onAtras={() => irAlPaso(3)}
+        />
       )}
     </div>
   );

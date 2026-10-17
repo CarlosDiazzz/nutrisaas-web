@@ -163,4 +163,27 @@ describe('PlanEditorPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo duplicar el plan.');
   });
+
+  it('un plan activo ofrece «Duplicar para editar», que crea un borrador del mismo paciente', async () => {
+    planesService.obtener.mockResolvedValue({
+      ...PLAN_DE_ANA,
+      editable: false,
+      estado: 'VIGENTE',
+      estadoEtiqueta: 'Vigente',
+    });
+    planesService.duplicar.mockResolvedValue({ ...PLAN_DE_ANA, id: 8 });
+    const usuario = renderizar('/nutriologo/pacientes/12/planes/7?paso=1');
+
+    await usuario.click(await screen.findByRole('button', { name: 'Duplicar para editar' }));
+
+    await waitFor(() => expect(planesService.duplicar).toHaveBeenCalledWith(7, { pacienteId: 12 }));
+  });
+
+  it('un plan editable no muestra «Duplicar para editar»', async () => {
+    planesService.obtener.mockResolvedValue(PLAN_DE_ANA);
+    renderizar('/nutriologo/pacientes/12/planes/7?paso=1');
+
+    await screen.findByRole('button', { name: 'Guardar como plantilla' });
+    expect(screen.queryByRole('button', { name: 'Duplicar para editar' })).not.toBeInTheDocument();
+  });
 });

@@ -177,3 +177,20 @@ export function usePacientesParaPlan(texto) {
     placeholderData: keepPreviousData,
   });
 }
+
+/** Activa el plan desde una fecha; el servidor cierra el plan que regía el día anterior. */
+export function useActivarPlan(id) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (desde) => planesService.activar(id, desde),
+    onSuccess: (plan) => {
+      queryClient.setQueryData(planesKeys.detalle(id), plan);
+      queryClient.invalidateQueries({ queryKey: ['planes', 'paciente'] });
+      queryClient.invalidateQueries({ queryKey: ['planes', 'listado'] });
+    },
+  });
+}
+
+export function useDescargarPdf(id) {
+  return useMutation({ mutationFn: () => planesService.descargarPdf(id) });
+}
