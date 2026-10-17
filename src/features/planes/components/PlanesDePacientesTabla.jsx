@@ -32,7 +32,7 @@ export default function PlanesDePacientesTabla({ planes, cargando, onAbrir }) {
           type="button"
           aria-label={`Abrir ${p.nombre}`}
           onClick={() => onAbrir(p)}
-          className="cursor-pointer text-left font-semibold text-primario hover:underline"
+          className="cursor-pointer text-left hover:text-primario hover:underline"
         >
           {p.nombre}
         </button>
