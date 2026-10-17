@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
 import Alert from '../../../shared/components/ui/Alert';
@@ -10,8 +11,9 @@ import Stepper from '../../../shared/components/ui/Stepper';
 import { useSession } from '../../auth/hooks/useSession';
 import DistribucionPaso from '../components/DistribucionPaso';
 import MenuPaso from '../components/MenuPaso';
+import NuevoPlanModal from '../components/NuevoPlanModal';
 import RequerimientoPaso from '../components/RequerimientoPaso';
-import { usePacienteDelPlan, usePlan } from '../hooks/usePlanes';
+import { useDuplicarPlan, usePacienteDelPlan, usePlan } from '../hooks/usePlanes';
 
 const PASOS = [
   { id: 1, etiqueta: 'Requerimiento' },
@@ -24,28 +26,33 @@ const PASO_INICIAL = 1;
 
 /** Editor del plan: el paso vive en la URL (`?paso=1..4`) para poder recargar o compartir el enlace. */
 export default function PlanEditorPage() {
-  const { id: pacienteId, planId } = useParams();
+  const { planId } = useParams();
   const navigate = useNavigate();
   const [parametros, setParametros] = useSearchParams();
   const { usuario } = useSession();
   const plan = usePlan(planId);
+  const duplicar = useDuplicarPlan();
+  const [guardandoPlantilla, setGuardandoPlantilla] = useState(false);
+  const esPlantilla = plan.data?.pacienteId === null;
+  const pacienteId = plan.data?.pacienteId;
   const paciente = usePacienteDelPlan(pacienteId);
   const solicitado = Number(parametros.get('paso'));
   const paso = PASOS.some((p) => p.id === solicitado) ? solicitado : PASO_INICIAL;
   const irAlPaso = (nuevo) => setParametros({ paso: String(nuevo) }, { replace: false });
-  const alExpediente = () => navigate(`/nutriologo/pacientes/${pacienteId}?tab=planes`);
+  const alExpediente = () =>
+    navigate(esPlantilla ? '/nutriologo/planes' : `/nutriologo/pacientes/${pacienteId}?tab=planes`);
 
-  if (plan.isError || paciente.isError) {
+  if (plan.isError || (!esPlantilla && paciente.isError)) {
     return (
       <div>
         <Alert className="mb-4">{(plan.error ?? paciente.error).message}</Alert>
         <Button variante="secundario" onClick={alExpediente}>
-          Volver al expediente
+          {esPlantilla ? 'Volver a planes' : 'Volver al expediente'}
         </Button>
       </div>
     );
   }
-  if (plan.isPending || paciente.isPending) {
+  if (plan.isPending || (!esPlantilla && paciente.isPending)) {
     return (
       <Card>
         <Esqueleto filas={4} />
@@ -53,27 +60,52 @@ export default function PlanEditorPage() {
     );
   }
 
-  const detalle = [`${paciente.data.edad} años`, SEXOS[paciente.data.sexo], plan.data.nombre]
-    .filter(Boolean)
-    .join(' · ');
+  const detalle = esPlantilla
+    ? 'Plantilla del consultorio'
+    : [`${paciente.data.edad} años`, SEXOS[paciente.data.sexo], plan.data.nombre]
+        .filter(Boolean)
+        .join(' · ');
+  const guardarComoPlantilla = ({ nombre }) =>
+    duplicar.mutate(
+      { id: plan.data.id, comoPlantilla: true, nombre },
+      { onSuccess: () => navigate('/nutriologo/planes') },
+    );
 
   return (
     <div>
       <FranjaPaciente
-        nombre={paciente.data.nombreCompleto}
+        nombre={esPlantilla ? plan.data.nombre : paciente.data.nombreCompleto}
         detalle={detalle}
         insignia={<Badge variante={plan.data.estadoVariante}>{plan.data.estadoEtiqueta}</Badge>}
         acciones={
-          <Button variante="secundario" disabled title="Disponible próximamente">
-            Guardar como plantilla
-          </Button>
+          esPlantilla ? undefined : (
+            <Button variante="secundario" onClick={() => setGuardandoPlantilla(true)}>
+              Guardar como plantilla
+            </Button>
+          )
         }
       />
+      {guardandoPlantilla && (
+        <NuevoPlanModal
+          titulo="Guardar como plantilla"
+          subtitulo="Copia la energía, la distribución y el menú; no lleva datos del paciente."
+          etiqueta="Nombre de la plantilla *"
+          textoConfirmar="Guardar plantilla"
+          nombreInicial={plan.data.nombre}
+          onCrear={guardarComoPlantilla}
+          onCerrar={() => {
+            duplicar.reset();
+            setGuardandoPlantilla(false);
+          }}
+          cargando={duplicar.isPending}
+          errorServidor={duplicar.error?.message}
+        />
+      )}
       <Stepper pasos={PASOS} activo={paso} onCambiar={irAlPaso} />
       {paso === 1 && (
         <RequerimientoPaso
           plan={plan.data}
-          paciente={paciente.data}
+          paciente={paciente.data ?? null}
           zonaHoraria={usuario.consultorio.zonaHoraria}
           onGuardado={() => irAlPaso(2)}
         />

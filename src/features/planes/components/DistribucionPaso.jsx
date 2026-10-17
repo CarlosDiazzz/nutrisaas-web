@@ -16,6 +16,7 @@ import {
   useTiemposComida,
 } from '../hooks/usePlanes';
 import { etiquetaDeSubgrupo } from '../utils/subgrupos';
+import { mensajeSoloLectura } from '../utils/plan';
 import {
   aCeldas,
   aValores,
@@ -227,7 +228,7 @@ export default function DistribucionPaso({ plan, onAtras, onContinuar }) {
         {guardar.isError && <Alert className="mt-3">{guardar.error.message}</Alert>}
         {!editable && (
           <Alert variante="aviso" className="mt-3">
-            El plan ya está activo; duplícalo para hacer cambios.
+            {mensajeSoloLectura(plan)}
           </Alert>
         )}
         <div className="mt-4 flex justify-between gap-2.5">
