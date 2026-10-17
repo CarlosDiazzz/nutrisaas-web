@@ -114,4 +114,12 @@ export const planesService = {
     });
     return data;
   },
+
+  /** PDF del plan como blob, con el nombre de archivo que manda el servidor (Content-Disposition). */
+  async descargarPdf(id) {
+    const respuesta = await httpClient.get(`/api/planes/${id}/pdf`, { responseType: 'blob' });
+    const disposicion = respuesta.headers['content-disposition'] ?? '';
+    const nombre = /filename="?([^";]+)"?/i.exec(disposicion)?.[1] ?? `plan-${id}.pdf`;
+    return { blob: respuesta.data, nombre };
+  },
 };
