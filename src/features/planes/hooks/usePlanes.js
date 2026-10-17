@@ -132,3 +132,48 @@ export function useAlimentosParaMenu(filtros) {
     placeholderData: keepPreviousData,
   });
 }
+
+/** Plantillas o planes de pacientes del consultorio, con búsqueda por nombre. */
+export function usePlanesListado(filtros) {
+  return useQuery({
+    queryKey: ['planes', 'listado', filtros],
+    queryFn: () => planesService.listar(filtros),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useCrearPlantilla() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (nombre) => planesService.crearPlantilla(nombre),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['planes', 'listado'] }),
+  });
+}
+
+/** Duplica un plan como plantilla o como borrador de un paciente (la misma operación del servidor). */
+export function useDuplicarPlan() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...solicitud }) => planesService.duplicar(id, solicitud),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['planes', 'listado'] });
+      queryClient.invalidateQueries({ queryKey: ['planes', 'paciente'] });
+    },
+  });
+}
+
+export function useEliminarPlan() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id) => planesService.eliminar(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['planes'] }),
+  });
+}
+
+export function usePacientesParaPlan(texto) {
+  return useQuery({
+    queryKey: ['planes', 'buscar-pacientes', texto],
+    queryFn: () => planesService.buscarPacientes(texto),
+    placeholderData: keepPreviousData,
+  });
+}

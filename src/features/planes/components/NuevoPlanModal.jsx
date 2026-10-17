@@ -8,21 +8,36 @@ import Modal from '../../../shared/components/ui/Modal';
 const LARGO_MAXIMO = 120;
 
 /**
- * Pide el nombre del plan. El requerimiento inicial lo calcula el servidor con la medición más reciente.
+ * Pide un nombre (de un plan nuevo, de una plantilla o de la plantilla que se guarda desde un plan).
  * @param {object} props
+ * @param {string} [props.titulo]
+ * @param {string} [props.subtitulo]
+ * @param {string} [props.etiqueta]
+ * @param {string} [props.textoConfirmar]
+ * @param {string} [props.nombreInicial]
  * @param {(solicitud: {nombre: string}) => void} props.onCrear
  * @param {() => void} props.onCerrar
  * @param {boolean} [props.cargando]
  * @param {string} [props.errorServidor]
  */
-export default function NuevoPlanModal({ onCrear, onCerrar, cargando, errorServidor }) {
-  const [nombre, setNombre] = useState('');
+export default function NuevoPlanModal({
+  titulo = 'Nuevo plan de alimentación',
+  subtitulo = 'Se calcula con la medición de la consulta más reciente del paciente.',
+  etiqueta = 'Nombre del plan *',
+  textoConfirmar = 'Crear plan',
+  nombreInicial = '',
+  onCrear,
+  onCerrar,
+  cargando,
+  errorServidor,
+}) {
+  const [nombre, setNombre] = useState(nombreInicial);
   const limpio = nombre.trim();
 
   return (
     <Modal
-      titulo="Nuevo plan de alimentación"
-      subtitulo="Se calcula con la medición de la consulta más reciente del paciente."
+      titulo={titulo}
+      subtitulo={subtitulo}
       ancho={460}
       onCerrar={onCerrar}
       acciones={
@@ -31,7 +46,7 @@ export default function NuevoPlanModal({ onCrear, onCerrar, cargando, errorServi
             Cancelar
           </Button>
           <Button type="submit" form="formulario-nuevo-plan" cargando={cargando} disabled={!limpio}>
-            Crear plan
+            {textoConfirmar}
           </Button>
         </>
       }
@@ -45,7 +60,7 @@ export default function NuevoPlanModal({ onCrear, onCerrar, cargando, errorServi
       >
         {errorServidor && <Alert className="mb-3">{errorServidor}</Alert>}
         <Input
-          etiqueta="Nombre del plan *"
+          etiqueta={etiqueta}
           value={nombre}
           maxLength={LARGO_MAXIMO}
           onChange={(evento) => setNombre(evento.target.value)}

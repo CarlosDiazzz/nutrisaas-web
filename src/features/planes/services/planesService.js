@@ -87,4 +87,31 @@ export const planesService = {
     });
     return data;
   },
+
+  async listar({ tipo, q = '', page = 0, size = 20 }) {
+    const { data } = await httpClient.get('/api/planes', { params: { tipo, q, page, size } });
+    return data;
+  },
+
+  async crearPlantilla(nombre) {
+    const { data } = await httpClient.post('/api/planes/plantillas', { nombre });
+    return data;
+  },
+
+  /** Copia un plan: `{ comoPlantilla: true, nombre }` o `{ pacienteId, nombre }`. */
+  async duplicar(id, solicitud) {
+    const { data } = await httpClient.post(`/api/planes/${id}/duplicar`, solicitud);
+    return data;
+  },
+
+  async eliminar(id) {
+    await httpClient.delete(`/api/planes/${id}`);
+  },
+
+  async buscarPacientes(q) {
+    const { data } = await httpClient.get('/api/pacientes', {
+      params: { q, estado: 'ACTIVOS', page: 0, size: 8 },
+    });
+    return data;
+  },
 };

@@ -9,6 +9,7 @@ import InicioPage from '../features/inicio/pages/InicioPage';
 import ExpedientePage from '../features/pacientes/pages/ExpedientePage';
 import PacientesPage from '../features/pacientes/pages/PacientesPage';
 import PlanEditorPage from '../features/planes/pages/PlanEditorPage';
+import PlanesPage from '../features/planes/pages/PlanesPage';
 import ComponentesPage from '../features/dev/pages/ComponentesPage';
 import { env } from '../config/env';
 import AdminLayout from '../layouts/AdminLayout';
@@ -79,8 +80,13 @@ export const router = createBrowserRouter([
           },
           {
             path: 'planes',
-            element: <EnConstruccion titulo="Planes de alimentación" />,
+            element: <PlanesPage />,
             handle: { titulo: 'Planes de alimentación' },
+          },
+          {
+            path: 'planes/:planId',
+            element: <PlanEditorPage />,
+            handle: { titulo: 'Plantilla de plan' },
           },
           {
             path: 'alimentos',

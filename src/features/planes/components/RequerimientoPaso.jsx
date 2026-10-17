@@ -15,6 +15,7 @@ import { useDebounce } from '../../../shared/hooks/useDebounce';
 import { formatearFechaCorta } from '../../../shared/utils/fechas';
 import { formatearDecimal } from '../../../shared/utils/numeros';
 import { useConsultasBase, useGuardarRequerimiento, useRequerimiento } from '../hooks/usePlanes';
+import { mensajeSoloLectura } from '../utils/plan';
 import { requerimientoSchema } from '../schemas/requerimientoSchema';
 import {
   calcularHidratosPct,
@@ -44,6 +45,8 @@ const gramos = (kcal, pct, kcalPorG) => (Number(kcal) * Number(pct)) / 100 / kca
  * @param {(plan: object) => void} props.onGuardado Se llama con el plan guardado para avanzar al paso 2.
  */
 export default function RequerimientoPaso({ plan, paciente, zonaHoraria, onGuardado }) {
+  // Una plantilla no tiene paciente: sin consulta base, fórmulas ni GET; solo energía y porcentajes.
+  const esPlantilla = plan.pacienteId === null;
   const consultas = useConsultasBase(plan.pacienteId);
   const guardar = useGuardarRequerimiento(plan.id);
   const editable = plan.editable;
@@ -83,12 +86,12 @@ export default function RequerimientoPaso({ plan, paciente, zonaHoraria, onGuard
       lipidosPct: Number(d.lipidosPct),
     };
   }, [retrasados, plan.pacienteId]);
-  const vista = useRequerimiento(solicitud, { habilitada: solicitud !== null });
+  const vista = useRequerimiento(solicitud, { habilitada: solicitud !== null && !esPlantilla });
   const previa = vista.data;
 
   const hidratosPct = calcularHidratosPct(valores.proteinaPct ?? '', valores.lipidosPct ?? '');
   const sumaInvalida = hidratosPct !== null && hidratosPct <= 0;
-  const sinConsultas = consultas.isSuccess && consultas.data.contenido.length === 0;
+  const sinConsultas = !esPlantilla && consultas.isSuccess && consultas.data.contenido.length === 0;
   const filas = [
     { clave: 'proteina', pct: valores.proteinaPct, campo: 'proteinaPct' },
     { clave: 'lipidos', pct: valores.lipidosPct, campo: 'lipidosPct' },
@@ -123,89 +126,100 @@ export default function RequerimientoPaso({ plan, paciente, zonaHoraria, onGuard
     <form id={ID_FORMULARIO} onSubmit={handleSubmit(enviar)} noValidate>
       {!editable && (
         <Alert variante="aviso" className="mb-3.5">
-          El plan ya está activo; duplícalo para hacer cambios.
+          {mensajeSoloLectura(plan)}
         </Alert>
       )}
       <fieldset disabled={!editable} className="grid grid-cols-2 gap-4 max-[1100px]:grid-cols-1">
         <Card titulo="Datos base">
           <Input
-            etiqueta="Nombre del plan"
+            etiqueta={esPlantilla ? 'Nombre de la plantilla' : 'Nombre del plan'}
             error={errors.nombre?.message}
             {...register('nombre')}
           />
-          <Select etiqueta="Consulta base" {...register('consultaId')}>
-            {(consultas.data?.contenido ?? []).map((consulta) => (
-              <option key={consulta.id} value={consulta.id}>
-                {formatearFechaCorta(consulta.fecha, zonaHoraria)} · {consulta.medicion.pesoKg} kg ·{' '}
-                {consulta.medicion.tallaCm} cm
-              </option>
-            ))}
-          </Select>
-          <dl className="mb-4">
-            <FilaDato etiqueta="Edad">
-              {previa ? `${previa.edadAnios} años` : paciente.edad + ' años'}
-            </FilaDato>
-            <FilaDato etiqueta="Sexo">{SEXOS[paciente.sexo] ?? ''}</FilaDato>
-            <FilaDato etiqueta="IMC">
-              {previa ? (
-                <>
-                  {formatearDecimal(previa.imc.valor)} <ImcInsignia imc={previa.imc} />
-                </>
-              ) : (
-                '—'
-              )}
-            </FilaDato>
-          </dl>
-          <h3 className="mb-2.5 text-[16px] font-bold">Ecuación de gasto energético basal</h3>
-          <div role="radiogroup" aria-label="Fórmula del GEB">
-            {(previa?.gebPorFormula ?? []).map((formula) => (
-              <OpcionSeleccionable
-                key={formula.codigo}
-                nombre={formula.nombre}
-                detalle={FORMULAS_GEB[formula.codigo]}
-                resultado={`${formatearDecimal(formula.geb)} kcal`}
-                seleccionada={valores.formulaGeb === formula.codigo}
-                deshabilitada={!editable}
-                onSeleccionar={() =>
-                  setValue('formulaGeb', formula.codigo, { shouldValidate: true })
-                }
-              />
-            ))}
-          </div>
-          {vista.isError && <Alert className="mt-3">{vista.error.message}</Alert>}
+          {!esPlantilla && (
+            <>
+              <Select etiqueta="Consulta base" {...register('consultaId')}>
+                {(consultas.data?.contenido ?? []).map((consulta) => (
+                  <option key={consulta.id} value={consulta.id}>
+                    {formatearFechaCorta(consulta.fecha, zonaHoraria)} · {consulta.medicion.pesoKg}{' '}
+                    kg · {consulta.medicion.tallaCm} cm
+                  </option>
+                ))}
+              </Select>
+              <dl className="mb-4">
+                <FilaDato etiqueta="Edad">
+                  {previa ? `${previa.edadAnios} años` : paciente.edad + ' años'}
+                </FilaDato>
+                <FilaDato etiqueta="Sexo">{SEXOS[paciente.sexo] ?? ''}</FilaDato>
+                <FilaDato etiqueta="IMC">
+                  {previa ? (
+                    <>
+                      {formatearDecimal(previa.imc.valor)} <ImcInsignia imc={previa.imc} />
+                    </>
+                  ) : (
+                    '—'
+                  )}
+                </FilaDato>
+              </dl>
+              <h3 className="mb-2.5 text-[16px] font-bold">Ecuación de gasto energético basal</h3>
+              <div role="radiogroup" aria-label="Fórmula del GEB">
+                {(previa?.gebPorFormula ?? []).map((formula) => (
+                  <OpcionSeleccionable
+                    key={formula.codigo}
+                    nombre={formula.nombre}
+                    detalle={FORMULAS_GEB[formula.codigo]}
+                    resultado={`${formatearDecimal(formula.geb)} kcal`}
+                    seleccionada={valores.formulaGeb === formula.codigo}
+                    deshabilitada={!editable}
+                    onSeleccionar={() =>
+                      setValue('formulaGeb', formula.codigo, { shouldValidate: true })
+                    }
+                  />
+                ))}
+              </div>
+              {vista.isError && <Alert className="mt-3">{vista.error.message}</Alert>}
+            </>
+          )}
         </Card>
 
-        <Card titulo="Gasto energético total">
-          <div className="grid grid-cols-2 gap-x-3.5">
-            <Input
-              etiqueta="Nivel de actividad (expediente)"
-              soloLectura
-              value={previa?.nivelActividadDescripcion ?? ''}
-              placeholder="Sin nivel registrado"
-              readOnly
-            />
-            <Input
-              etiqueta="Factor de actividad"
-              type="number"
-              step="0.01"
-              inputMode="decimal"
-              ayuda="Sugerido por el nivel; puede ajustarse."
-              error={errors.factorActividad?.message}
-              {...register('factorActividad')}
-            />
-          </div>
-          {previa && previa.nivelActividad === null && (
-            <Alert variante="aviso" className="mb-3">
-              El expediente no tiene nivel de actividad; revisa el factor.
-            </Alert>
+        <Card titulo={esPlantilla ? 'Energía y macronutrientes' : 'Gasto energético total'}>
+          {!esPlantilla && (
+            <>
+              <div className="grid grid-cols-2 gap-x-3.5">
+                <Input
+                  etiqueta="Nivel de actividad (expediente)"
+                  soloLectura
+                  value={previa?.nivelActividadDescripcion ?? ''}
+                  placeholder="Sin nivel registrado"
+                  readOnly
+                />
+                <Input
+                  etiqueta="Factor de actividad"
+                  type="number"
+                  step="0.01"
+                  inputMode="decimal"
+                  ayuda="Sugerido por el nivel; puede ajustarse."
+                  error={errors.factorActividad?.message}
+                  {...register('factorActividad')}
+                />
+              </div>
+              {previa && previa.nivelActividad === null && (
+                <Alert variante="aviso" className="mb-3">
+                  El expediente no tiene nivel de actividad; revisa el factor.
+                </Alert>
+              )}
+              <div className="mb-5 flex items-end justify-between border-b border-tabla-linea pb-3">
+                <span className="text-texto-suave">
+                  {previa
+                    ? `GET = ${formatearDecimal(previa.geb)} × ${previa.factorActividad}`
+                    : 'GET'}
+                </span>
+                <b className="text-[26px]">
+                  {previa ? `${formatearDecimal(previa.get)} kcal` : '—'}
+                </b>
+              </div>
+            </>
           )}
-          <div className="mb-5 flex items-end justify-between border-b border-tabla-linea pb-3">
-            <span className="text-texto-suave">
-              {previa ? `GET = ${formatearDecimal(previa.geb)} × ${previa.factorActividad}` : 'GET'}
-            </span>
-            <b className="text-[26px]">{previa ? `${formatearDecimal(previa.get)} kcal` : '—'}</b>
-          </div>
-
           <h3 className="mb-2.5 text-[16px] font-bold">Objetivo energético y macronutrientes</h3>
           <Input
             etiqueta="Energía del plan (kcal/día)"

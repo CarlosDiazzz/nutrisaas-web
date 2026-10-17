@@ -37,6 +37,7 @@ import {
   moverAlimento,
   quitarAlimento,
 } from '../utils/menu';
+import { mensajeSoloLectura } from '../utils/plan';
 
 import CopiarDiaModal from './CopiarDiaModal';
 import PanelAlimentos from './PanelAlimentos';
@@ -178,7 +179,7 @@ export default function MenuPaso({ plan, onAtras, onContinuar }) {
         <div>
           {soloLectura && (
             <Alert variante="aviso" className="mb-3">
-              El plan ya está activo; duplícalo para hacer cambios.
+              {mensajeSoloLectura(plan)}
             </Alert>
           )}
           {errorGuardado && (
