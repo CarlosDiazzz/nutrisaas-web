@@ -64,4 +64,27 @@ export const planesService = {
     const { data } = await httpClient.get('/api/catalogo/tiempos-comida');
     return data;
   },
+
+  async obtenerMenu(id) {
+    const { data } = await httpClient.get(`/api/planes/${id}/menu`);
+    return data;
+  },
+
+  async guardarMenu(id, solicitud) {
+    const { data } = await httpClient.put(`/api/planes/${id}/menu`, solicitud);
+    return data;
+  },
+
+  async copiarDia(id, solicitud) {
+    const { data } = await httpClient.post(`/api/planes/${id}/copiar-dia`, solicitud);
+    return data;
+  },
+
+  /** Alimentos del catálogo para arrastrar al menú (50 por búsqueda, con desplazamiento propio). */
+  async buscarAlimentos({ q = '', grupoId }) {
+    const { data } = await httpClient.get('/api/catalogo/alimentos', {
+      params: { q, grupoId, page: 0, size: 50 },
+    });
+    return data;
+  },
 };

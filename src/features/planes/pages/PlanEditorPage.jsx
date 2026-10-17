@@ -9,6 +9,7 @@ import FranjaPaciente from '../../../shared/components/ui/FranjaPaciente';
 import Stepper from '../../../shared/components/ui/Stepper';
 import { useSession } from '../../auth/hooks/useSession';
 import DistribucionPaso from '../components/DistribucionPaso';
+import MenuPaso from '../components/MenuPaso';
 import RequerimientoPaso from '../components/RequerimientoPaso';
 import { usePacienteDelPlan, usePlan } from '../hooks/usePlanes';
 
@@ -84,7 +85,10 @@ export default function PlanEditorPage() {
           onContinuar={() => irAlPaso(3)}
         />
       )}
-      {paso > 2 && (
+      {paso === 3 && (
+        <MenuPaso plan={plan.data} onAtras={() => irAlPaso(2)} onContinuar={() => irAlPaso(4)} />
+      )}
+      {paso > 3 && (
         <Card>
           <p className="py-6 text-center text-texto-suave">Disponible próximamente.</p>
         </Card>

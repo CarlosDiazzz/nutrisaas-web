@@ -138,3 +138,70 @@ export const REQUERIMIENTO_DE_ANA = {
 };
 
 export const DISTRIBUCION_DE_ANA = { celdas: CELDAS_DE_ANA };
+
+export const TORTILLA = {
+  id: 1,
+  nombre: 'Tortilla de maíz',
+  cantidad: 1,
+  unidad: { id: 1, nombre: 'pieza', abreviatura: 'pza' },
+  subgrupo: { id: 3, nombre: 'Cereales sin grasa' },
+  grupoNombre: 'Cereales y tubérculos',
+};
+
+export const AGUACATE = {
+  id: 5,
+  nombre: 'Aguacate',
+  cantidad: 0.33,
+  unidad: { id: 1, nombre: 'pieza', abreviatura: 'pza' },
+  subgrupo: { id: 14, nombre: 'Aceites y grasas sin proteína' },
+  grupoNombre: 'Aceites y grasas',
+};
+
+export const CATALOGO_PARA_MENU = {
+  contenido: [TORTILLA, AGUACATE],
+  pagina: 0,
+  totalElementos: 2,
+  totalPaginas: 1,
+};
+
+/** Lunes de plan_menu (recortado): leche descremada con aviso de lactosa y tortilla en la comida. */
+export const MENU_DE_ANA = {
+  tiempos: [
+    {
+      diaSemana: 1,
+      tiempoComida: 'DESAYUNO',
+      alimentos: [
+        {
+          alimentoId: 9,
+          nombre: 'Leche descremada',
+          equivalentes: 1,
+          porcion: '1 taza',
+          cantidadPorEquivalente: 1,
+          unidad: 'taza',
+          subgrupoId: 10,
+          activo: true,
+          avisos: [{ sustancia: 'Lactosa', tipo: 'INTOLERANCIA' }],
+        },
+      ],
+      contadores: [],
+    },
+    {
+      diaSemana: 1,
+      tiempoComida: 'COMIDA',
+      alimentos: [
+        {
+          alimentoId: 1,
+          nombre: 'Tortilla de maíz',
+          equivalentes: 3,
+          porcion: '3 piezas',
+          cantidadPorEquivalente: 1,
+          unidad: 'pieza',
+          subgrupoId: 3,
+          activo: true,
+          avisos: [],
+        },
+      ],
+      contadores: [],
+    },
+  ],
+};

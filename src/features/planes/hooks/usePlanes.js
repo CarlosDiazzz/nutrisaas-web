@@ -101,3 +101,34 @@ export function useTiemposComida() {
     staleTime: Infinity,
   });
 }
+
+export const menuKey = (id) => ['planes', 'menu', String(id)];
+
+export function useMenu(id) {
+  return useQuery({ queryKey: menuKey(id), queryFn: () => planesService.obtenerMenu(id) });
+}
+
+/** Guarda el menú completo; la respuesta del servidor (porciones, contadores y avisos) reemplaza lo provisional. */
+export function useGuardarMenu(id) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (solicitud) => planesService.guardarMenu(id, solicitud),
+    onSuccess: (menu) => queryClient.setQueryData(menuKey(id), menu),
+  });
+}
+
+export function useCopiarDia(id) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (solicitud) => planesService.copiarDia(id, solicitud),
+    onSuccess: (menu) => queryClient.setQueryData(menuKey(id), menu),
+  });
+}
+
+export function useAlimentosParaMenu(filtros) {
+  return useQuery({
+    queryKey: ['planes', 'alimentos-menu', filtros],
+    queryFn: () => planesService.buscarAlimentos(filtros),
+    placeholderData: keepPreviousData,
+  });
+}
