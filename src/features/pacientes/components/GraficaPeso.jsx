@@ -2,9 +2,9 @@ import { escalarSerie, puntosVisibles } from '../utils/progreso';
 
 const ANCHO = 900;
 const ALTO = 330;
-const AREA = { ancho: ANCHO, alto: ALTO, izquierda: 58, derecha: 18, arriba: 14, abajo: 34 };
-const RADIO_CONSULTA = 5.5;
-const RADIO_REGISTRO = 4;
+const AREA = { ancho: ANCHO, alto: ALTO, izquierda: 66, derecha: 18, arriba: 14, abajo: 38 };
+const RADIO_CONSULTA = 6.5;
+const RADIO_REGISTRO = 4.8;
 
 /**
  * Gráfica de línea del peso: consultas en `lateral` (más grandes) y registros del paciente en `avatar`.
@@ -37,7 +37,7 @@ export default function GraficaPeso({ puntos }) {
             x={AREA.izquierda - 10}
             y={marca.y + 4}
             textAnchor="end"
-            className="fill-texto-suave text-[13px]"
+            className="fill-texto-suave text-[16px]"
           >
             {marca.valor} kg
           </text>
@@ -49,7 +49,7 @@ export default function GraficaPeso({ puntos }) {
           x={etiqueta.x}
           y={ALTO - 10}
           textAnchor="middle"
-          className="fill-texto-suave text-[13px]"
+          className="fill-texto-suave text-[16px]"
         >
           {etiqueta.texto}
         </text>

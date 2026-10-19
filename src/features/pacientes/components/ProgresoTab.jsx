@@ -28,7 +28,11 @@ export default function ProgresoTab({ pacienteId, nombrePaciente, zonaHoraria, p
   return (
     <div className="flex items-start gap-[18px]">
       <div className="flex min-w-0 flex-1 flex-col gap-[18px]">
-        <Card titulo="Evolución del peso">
+        <Card>
+          <div className="mb-3 flex items-center justify-between gap-4">
+            <h2 className="text-[16px] font-bold text-texto">Evolución del peso</h2>
+            {serie?.puntos.length > 0 && <Leyenda />}
+          </div>
           {progreso.isPending ? (
             <Esqueleto filas={4} />
           ) : serie.puntos.length === 0 ? (
@@ -36,10 +40,7 @@ export default function ProgresoTab({ pacienteId, nombrePaciente, zonaHoraria, p
               Aún no hay mediciones ni registros de peso de este paciente.
             </p>
           ) : (
-            <>
-              <Leyenda />
-              <GraficaPeso puntos={serie.puntos} />
-            </>
+            <GraficaPeso puntos={serie.puntos} />
           )}
         </Card>
         {serie?.puntos.length > 0 && (
@@ -67,7 +68,7 @@ export default function ProgresoTab({ pacienteId, nombrePaciente, zonaHoraria, p
 
 function Leyenda() {
   return (
-    <ul className="mb-1 flex justify-end gap-4 text-[13px] text-texto-suave">
+    <ul className="flex gap-4 text-[13px] text-texto-suave">
       <li className="flex items-center gap-1.5">
         <span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-full bg-lateral" />{' '}
         Consulta
