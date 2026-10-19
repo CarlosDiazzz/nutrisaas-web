@@ -79,4 +79,9 @@ export const pacientesService = {
   async revocarInvitacion(id) {
     await httpClient.delete(`/api/pacientes/${id}/invitacion`);
   },
+
+  async obtenerProgreso(id, rango = 'TODO') {
+    const { data } = await httpClient.get(`/api/pacientes/${id}/progreso`, { params: { rango } });
+    return data;
+  },
 };

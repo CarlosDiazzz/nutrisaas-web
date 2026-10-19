@@ -13,6 +13,7 @@ import ConsultasTab from '../components/ConsultasTab';
 import DatosGeneralesTab from '../components/DatosGeneralesTab';
 import EncabezadoPaciente from '../components/EncabezadoPaciente';
 import NuevaConsultaModal from '../components/NuevaConsultaModal';
+import ProgresoTab from '../components/ProgresoTab';
 import { useExpediente } from '../hooks/useExpediente';
 import { useRegistrarConsulta } from '../hooks/useConsultas';
 import { useDarDeBajaPaciente, usePaciente } from '../hooks/usePacientes';
@@ -22,6 +23,7 @@ const PESTANAS = [
   { id: 'antecedentes', etiqueta: 'Antecedentes' },
   { id: 'consultas', etiqueta: 'Consultas y mediciones' },
   { id: 'planes', etiqueta: 'Planes' },
+  { id: 'progreso', etiqueta: 'Progreso' },
 ];
 const PESTANA_INICIAL = 'consultas';
 const HTTP_NO_ENCONTRADO = 404;
@@ -104,6 +106,14 @@ export default function ExpedientePage() {
       )}
       {pestana === 'planes' && (
         <PlanesPacienteTab pacienteId={id} puedeCrear={paciente.data.activo} />
+      )}
+      {pestana === 'progreso' && (
+        <ProgresoTab
+          pacienteId={id}
+          nombrePaciente={paciente.data.nombre}
+          zonaHoraria={zona}
+          puedeInvitar={paciente.data.activo}
+        />
       )}
       {consultaAbierta && (
         <NuevaConsultaModal
