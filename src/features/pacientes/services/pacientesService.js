@@ -65,4 +65,18 @@ export const pacientesService = {
     const { data } = await httpClient.post(`/api/pacientes/${id}/consultas`, datos);
     return data;
   },
+
+  async obtenerInvitacion(id) {
+    const { data } = await httpClient.get(`/api/pacientes/${id}/invitacion`);
+    return data;
+  },
+
+  async invitar(id, email) {
+    const { data } = await httpClient.post(`/api/pacientes/${id}/invitacion`, { email });
+    return data;
+  },
+
+  async revocarInvitacion(id) {
+    await httpClient.delete(`/api/pacientes/${id}/invitacion`);
+  },
 };
