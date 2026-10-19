@@ -2,6 +2,17 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones siguen las iteraciones (Sprint) del proyecto.
 
+## [0.3.0] — 2026-10-19 · Sprint 3: aplicación móvil del paciente
+
+### Agregado
+- **HU-23 · Tarjeta «Aplicación móvil»** en el expediente (Consultas y mediciones): estados «Sin cuenta», «Invitación pendiente», «Vencida» y «Cuenta activa»; invitar (propone el correo de contacto), reenviar, revocar y restablecer acceso con confirmación.
+- **HU-27 · Pestaña Progreso** del expediente: gráfica de peso con rangos 1 mes, 3 meses y todo, resumen de inicio, actual y cambio, y la lista de registros con su origen (consulta o paciente).
+- Recorridos de Playwright `invitar-e2e.mjs` y `flujo-sprint3-e2e.mjs` (invitar, activar, progreso, plan nuevo con aviso y cierre de sesión) y `captura-progreso.mjs`.
+- Plantilla de pull request.
+
+### Pruebas
+- 287 pruebas de Vitest (Testing Library y MSW) en 37 archivos; lint y build sin errores.
+
 ## [0.2.0] — 2026-10-16 · Sprint 2: cálculos nutricionales y planes de alimentación
 
 ### Agregado
