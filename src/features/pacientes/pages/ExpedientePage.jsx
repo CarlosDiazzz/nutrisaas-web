@@ -94,7 +94,14 @@ export default function ExpedientePage() {
         />
       )}
       {pestana === 'antecedentes' && <AntecedentesTab pacienteId={id} />}
-      {pestana === 'consultas' && <ConsultasTab pacienteId={id} zonaHoraria={zona} />}
+      {pestana === 'consultas' && (
+        <ConsultasTab
+          pacienteId={id}
+          zonaHoraria={zona}
+          nombrePaciente={paciente.data.nombre}
+          puedeInvitar={paciente.data.activo}
+        />
+      )}
       {pestana === 'planes' && (
         <PlanesPacienteTab pacienteId={id} puedeCrear={paciente.data.activo} />
       )}
