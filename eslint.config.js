@@ -8,7 +8,7 @@ import globals from 'globals';
 const SOLO_CONFIG_ENV = "MemberExpression[object.meta.name='import'][property.name='env']";
 
 export default [
-  { ignores: ['dist', 'node_modules'] },
+  { ignores: ['dist', 'node_modules', 'coverage'] },
   js.configs.recommended,
   react.configs.flat.recommended,
   react.configs.flat['jsx-runtime'],

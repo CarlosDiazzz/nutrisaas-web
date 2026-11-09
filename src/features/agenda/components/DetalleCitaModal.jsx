@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 
 import Badge from '../../../shared/components/ui/Badge';
 import Button from '../../../shared/components/ui/Button';
+import BotonEscritura from '../../../shared/suscripcion/BotonEscritura';
 import Input from '../../../shared/components/ui/Input';
 import { formatearFechaLarga, formatearHora } from '../../../shared/utils/fechas';
 import { ESTADOS_CITA, estaPendiente } from '../../../shared/utils/estadosCita';
@@ -79,23 +80,23 @@ export default function DetalleCitaModal({
         <div className="mt-2 flex flex-wrap gap-2.5">
           {pendiente ? (
             <>
-              <Button onClick={onIniciarConsulta} disabled={procesando}>
+              <BotonEscritura onClick={onIniciarConsulta} disabled={procesando}>
                 Iniciar consulta
-              </Button>
+              </BotonEscritura>
               {cita.estado === 'PROGRAMADA' && (
-                <Button variante="secundario" onClick={onConfirmar} disabled={procesando}>
+                <BotonEscritura variante="secundario" onClick={onConfirmar} disabled={procesando}>
                   Confirmar
-                </Button>
+                </BotonEscritura>
               )}
-              <Button variante="secundario" onClick={onReprogramar} disabled={procesando}>
+              <BotonEscritura variante="secundario" onClick={onReprogramar} disabled={procesando}>
                 Reprogramar
-              </Button>
-              <Button variante="secundario" onClick={onNoAsistio} disabled={procesando}>
+              </BotonEscritura>
+              <BotonEscritura variante="secundario" onClick={onNoAsistio} disabled={procesando}>
                 No asistió
-              </Button>
-              <Button variante="peligro" onClick={onCancelar} disabled={procesando}>
+              </BotonEscritura>
+              <BotonEscritura variante="peligro" onClick={onCancelar} disabled={procesando}>
                 Cancelar cita
-              </Button>
+              </BotonEscritura>
             </>
           ) : (
             <Button variante="secundario" onClick={onCerrar}>

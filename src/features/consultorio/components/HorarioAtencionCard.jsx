@@ -1,7 +1,7 @@
 import { Plus, X } from 'lucide-react';
 
 import Alert from '../../../shared/components/ui/Alert';
-import Button from '../../../shared/components/ui/Button';
+import BotonEscritura from '../../../shared/suscripcion/BotonEscritura';
 import Card from '../../../shared/components/ui/Card';
 import Table from '../../../shared/components/ui/Table';
 import { horaCorta, nombreDelDia } from '../constantes';
@@ -53,9 +53,9 @@ export default function HorarioAtencionCard({
         cargando={cargando}
         textoVacio="Aún no hay bloques de atención"
       />
-      <Button variante="secundario" icono={Plus} onClick={onAgregar} className="mt-3">
+      <BotonEscritura variante="secundario" icono={Plus} onClick={onAgregar} className="mt-3">
         Agregar bloque
-      </Button>
+      </BotonEscritura>
     </Card>
   );
 }

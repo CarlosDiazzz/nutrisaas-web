@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 
 import { formatearTelefono } from '../../../shared/utils/telefono';
-import Button from '../../../shared/components/ui/Button';
+import BotonEscritura from '../../../shared/suscripcion/BotonEscritura';
 import Card from '../../../shared/components/ui/Card';
 import Input from '../../../shared/components/ui/Input';
 import Select from '../../../shared/components/ui/Select';
@@ -89,9 +89,9 @@ export default function DatosConsultorioForm({
             {...register('especialidad')}
           />
         </div>
-        <Button type="submit" cargando={guardando}>
+        <BotonEscritura type="submit" cargando={guardando}>
           Guardar cambios
-        </Button>
+        </BotonEscritura>
       </form>
     </Card>
   );

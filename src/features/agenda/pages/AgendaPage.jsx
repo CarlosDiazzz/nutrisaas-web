@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import Alert from '../../../shared/components/ui/Alert';
 import ConfirmDialog from '../../../shared/components/ui/ConfirmDialog';
 import { aFechaIso } from '../../../shared/utils/fechas';
+import { useSoloLectura } from '../../../shared/suscripcion/useSoloLectura';
 import { useSession } from '../../auth/hooks/useSession';
 import AgendaCalendario from '../components/AgendaCalendario';
 import AgendaToolbar from '../components/AgendaToolbar';
@@ -41,6 +42,7 @@ export default function AgendaPage() {
     vista: 'timeGridWeek',
   });
   const [nutriologoId, setNutriologoId] = useState(usuario.id);
+  const { soloLectura } = useSoloLectura();
   const [nuevaCita, setNuevaCita] = useState(() => {
     if (parametros.get('nueva') !== '1') return null;
     const inicio = proximaHoraCompleta();
@@ -127,10 +129,12 @@ export default function AgendaPage() {
 
   const abrirNuevaCita = useCallback(
     (horario) => {
+      // Con la suscripción vencida no se agendan citas (el banner explica por qué).
+      if (soloLectura) return;
       crear.reset();
       setNuevaCita(horario);
     },
-    [crear],
+    [crear, soloLectura],
   );
 
   const abrirDetalle = useCallback(

@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import Alert from '../../../shared/components/ui/Alert';
 import Badge from '../../../shared/components/ui/Badge';
-import Button from '../../../shared/components/ui/Button';
+import BotonEscritura from '../../../shared/suscripcion/BotonEscritura';
 import Card from '../../../shared/components/ui/Card';
 import ConfirmDialog from '../../../shared/components/ui/ConfirmDialog';
 import Esqueleto from '../../../shared/components/ui/Esqueleto';
@@ -117,20 +117,20 @@ function Contenido({ estado, nombre, zonaHoraria, puedeInvitar, onAbrir }) {
       {puedeInvitar && (
         <div className="flex flex-wrap gap-2">
           {estado.estado === 'SIN_CUENTA' && (
-            <Button onClick={() => onAbrir('invitar')}>Invitar a la app</Button>
+            <BotonEscritura onClick={() => onAbrir('invitar')}>Invitar a la app</BotonEscritura>
           )}
           {(estado.estado === 'PENDIENTE' || estado.estado === 'VENCIDA') && (
-            <Button onClick={() => onAbrir('invitar')}>Reenviar</Button>
+            <BotonEscritura onClick={() => onAbrir('invitar')}>Reenviar</BotonEscritura>
           )}
           {estado.estado === 'PENDIENTE' && (
-            <Button variante="peligro" onClick={() => onAbrir('revocar')}>
+            <BotonEscritura variante="peligro" onClick={() => onAbrir('revocar')}>
               Revocar
-            </Button>
+            </BotonEscritura>
           )}
           {estado.estado === 'ACTIVA' && (
-            <Button variante="secundario" onClick={() => onAbrir('restablecer')}>
+            <BotonEscritura variante="secundario" onClick={() => onAbrir('restablecer')}>
               Restablecer acceso
-            </Button>
+            </BotonEscritura>
           )}
         </div>
       )}

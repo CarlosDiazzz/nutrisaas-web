@@ -5,6 +5,8 @@ import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SessionContext } from '../../auth/context/SessionContext';
+import { suscripcionService } from '../../../shared/suscripcion/suscripcionService';
+import { SUSCRIPCION_VENCIDA } from '../../../test/suscripcionDePrueba';
 import { pacientesService } from '../services/pacientesService';
 
 import PacientesPage from './PacientesPage';
@@ -64,6 +66,27 @@ describe('PacientesPage', () => {
     expect(screen.getByText('951 123 4567')).toBeInTheDocument();
     expect(screen.getByText('15/02/2027')).toBeInTheDocument();
     expect(screen.getByText('Mostrando 1–1 de 48 pacientes')).toBeInTheDocument();
+  });
+
+  it('con la suscripción vencida «Nuevo paciente» se desactiva y explica por qué; la lista sigue visible', async () => {
+    suscripcionService.obtener.mockResolvedValue(SUSCRIPCION_VENCIDA);
+    renderizar();
+
+    expect(await screen.findByText('Ana López Ruiz')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Nuevo paciente' })).toBeDisabled(),
+    );
+    expect(screen.getByTitle(/Tu suscripción está vencida/)).toBeInTheDocument();
+  });
+
+  it('con la suscripción al corriente «Nuevo paciente» abre el formulario', async () => {
+    suscripcionService.obtener.mockResolvedValue({ ...SUSCRIPCION_VENCIDA, soloLectura: false });
+    renderizar();
+    await screen.findByText('Ana López Ruiz');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Nuevo paciente' }));
+
+    expect(await screen.findByRole('dialog', { name: 'Nuevo paciente' })).toBeInTheDocument();
   });
 
   it('busca con retraso y reinicia a la primera página', async () => {

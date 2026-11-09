@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import Alert from '../../../shared/components/ui/Alert';
-import Button from '../../../shared/components/ui/Button';
+import BotonEscritura from '../../../shared/suscripcion/BotonEscritura';
 import Card from '../../../shared/components/ui/Card';
 import ConfirmDialog from '../../../shared/components/ui/ConfirmDialog';
 import { formatearTelefono } from '../../../shared/utils/telefono';
@@ -47,13 +47,13 @@ export default function DatosGeneralesTab({ paciente, onDarDeBaja, dandoDeBaja }
         onSubmit={(datos) => actualizar.mutate(aSolicitudDePaciente(datos))}
       />
       <div className="flex gap-2.5">
-        <Button type="submit" form={ID_FORMULARIO} cargando={actualizar.isPending}>
+        <BotonEscritura type="submit" form={ID_FORMULARIO} cargando={actualizar.isPending}>
           Guardar cambios
-        </Button>
+        </BotonEscritura>
         {paciente.activo && (
-          <Button variante="peligro" onClick={() => setConfirmando(true)}>
+          <BotonEscritura variante="peligro" onClick={() => setConfirmando(true)}>
             Dar de baja
-          </Button>
+          </BotonEscritura>
         )}
       </div>
       {confirmando && (
