@@ -17,7 +17,12 @@ axios.defaults.adapter = (config) => {
   llamadas.push({ url: config.url, autorizacion: config.headers.Authorization });
   return responder(config, ...respuestas(config));
 };
-const { httpClient, registrarManejadorDeSesion, renovarSesion } = await import('./httpClient');
+const {
+  httpClient,
+  registrarManejadorDeSesion,
+  registrarManejadorDeSuscripcionVencida,
+  renovarSesion,
+} = await import('./httpClient');
 
 const llamadasA = (url) => llamadas.filter((llamada) => llamada.url === url);
 
@@ -120,5 +125,56 @@ describe('httpClient', () => {
     await expect(renovarSesion()).resolves.toEqual(NUEVA_SESION);
 
     expect(alRenovar).toHaveBeenCalledWith(NUEVA_SESION);
+  });
+
+  describe('suscripción vencida', () => {
+    const PROBLEMA_VENCIDA = {
+      type: 'https://nutrisaas.mx/problemas/suscripcion-vencida',
+      title: 'Suscripción vencida',
+      status: 403,
+      codigo: 'SUSCRIPCION_VENCIDA',
+      detail:
+        'Tu suscripción está vencida. Renueva tu plan para seguir registrando pacientes, consultas y planes.',
+    };
+    let alVencer;
+
+    beforeEach(() => {
+      alVencer = vi.fn();
+      registrarManejadorDeSuscripcionVencida(alVencer);
+    });
+
+    it('avisa al manejador con el mensaje, el método y la ruta, y sigue rechazando la petición', async () => {
+      respuestas = () => [403, PROBLEMA_VENCIDA];
+
+      const error = await httpClient.post('/api/pacientes', {}).catch((e) => e);
+
+      expect(alVencer).toHaveBeenCalledOnce();
+      expect(alVencer).toHaveBeenCalledWith({
+        mensaje: PROBLEMA_VENCIDA.detail,
+        metodo: 'post',
+        url: '/api/pacientes',
+      });
+      expect(error.status).toBe(403);
+      expect(error.codigo).toBe('SUSCRIPCION_VENCIDA');
+      expect(error.message).toBe(PROBLEMA_VENCIDA.detail);
+    });
+
+    it('no avisa con otro 403 ni con otro código', async () => {
+      respuestas = () => [403, { title: 'Acceso denegado', detail: 'No tienes permiso.' }];
+      await httpClient.get('/api/consultorio').catch(() => {});
+      respuestas = () => [409, { codigo: 'LIMITE_PACIENTES', detail: 'Llegaste al límite.' }];
+      const error = await httpClient.post('/api/pacientes', {}).catch((e) => e);
+
+      expect(alVencer).not.toHaveBeenCalled();
+      expect(error.codigo).toBe('LIMITE_PACIENTES');
+    });
+
+    it('un error sin código deja `codigo` sin definir', async () => {
+      respuestas = () => [500, { detail: 'Falla' }];
+
+      const error = await httpClient.get('/api/consultorio').catch((e) => e);
+
+      expect(error.codigo).toBeUndefined();
+    });
   });
 });

@@ -2,6 +2,8 @@ import { Outlet, useNavigate } from 'react-router-dom';
 
 import { useLogout } from '../features/auth/hooks/useLogout';
 import { useSession } from '../features/auth/hooks/useSession';
+import BannerSuscripcion from '../shared/suscripcion/BannerSuscripcion';
+import ModalSuscripcionVencida from '../shared/suscripcion/ModalSuscripcionVencida';
 
 import BarraSuperior from './BarraSuperior';
 import MenuLateral from './MenuLateral';
@@ -37,10 +39,12 @@ export default function NutriologoLayout({ usuarioDemo, rutaActiva }) {
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <BarraSuperior />
+        {!usuarioDemo && <BannerSuscripcion />}
         <main className="flex-1 overflow-y-auto px-[26px] py-6">
           <Outlet />
         </main>
       </div>
+      <ModalSuscripcionVencida />
     </div>
   );
 }

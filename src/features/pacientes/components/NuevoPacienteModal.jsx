@@ -1,5 +1,9 @@
+import { Link } from 'react-router-dom';
+
+import Alert from '../../../shared/components/ui/Alert';
 import Button from '../../../shared/components/ui/Button';
 import Modal from '../../../shared/components/ui/Modal';
+import { RUTA_SUSCRIPCION } from '../../../shared/suscripcion/situaciones';
 import { limpiarTelefono } from '../../../shared/utils/telefono';
 import { useCrearPaciente } from '../hooks/usePacientes';
 import { vacioANulo } from '../utils/textos';
@@ -7,6 +11,7 @@ import { vacioANulo } from '../utils/textos';
 import PacienteForm from './PacienteForm';
 
 const ID_FORMULARIO = 'formulario-nuevo-paciente';
+const CODIGO_LIMITE_PACIENTES = 'LIMITE_PACIENTES';
 
 export const aSolicitudDePaciente = (datos) => ({
   nombre: datos.nombre,
@@ -26,6 +31,7 @@ export const aSolicitudDePaciente = (datos) => ({
  */
 export default function NuevoPacienteModal({ onCreado, onCerrar }) {
   const crear = useCrearPaciente();
+  const limiteAlcanzado = crear.error?.codigo === CODIGO_LIMITE_PACIENTES;
 
   const guardar = (datos) =>
     crear.mutate(
@@ -49,10 +55,18 @@ export default function NuevoPacienteModal({ onCreado, onCerrar }) {
         </>
       }
     >
+      {limiteAlcanzado && (
+        <Alert className="mb-3">
+          {crear.error.message}{' '}
+          <Link to={RUTA_SUSCRIPCION} className="font-bold underline">
+            Ver mi suscripción
+          </Link>
+        </Alert>
+      )}
       <PacienteForm
         idFormulario={ID_FORMULARIO}
         conConsentimiento
-        errorServidor={crear.error?.message}
+        errorServidor={limiteAlcanzado ? undefined : crear.error?.message}
         onSubmit={guardar}
       />
     </Modal>

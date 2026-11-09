@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
 import Alert from '../../../shared/components/ui/Alert';
-import Button from '../../../shared/components/ui/Button';
+import BotonEscritura from '../../../shared/suscripcion/BotonEscritura';
 import Card from '../../../shared/components/ui/Card';
 import ConfirmDialog from '../../../shared/components/ui/ConfirmDialog';
 import Paginacion from '../../../shared/components/ui/Paginacion';
@@ -72,9 +72,9 @@ export default function PacientesPage() {
           <option value="ACTIVOS">Solo activos</option>
           <option value="BAJA">Dados de baja</option>
         </select>
-        <Button icono={Plus} onClick={() => setCreando(true)}>
+        <BotonEscritura icono={Plus} onClick={() => setCreando(true)}>
           Nuevo paciente
-        </Button>
+        </BotonEscritura>
       </div>
       {pacientes.isError && <Alert className="mb-4">{pacientes.error.message}</Alert>}
       <Card className="!p-0">

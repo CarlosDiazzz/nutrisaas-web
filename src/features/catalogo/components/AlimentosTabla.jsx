@@ -1,4 +1,4 @@
-import Button from '../../../shared/components/ui/Button';
+import BotonEscritura from '../../../shared/suscripcion/BotonEscritura';
 import Table from '../../../shared/components/ui/Table';
 import {
   etiquetaDeSubgrupo,
@@ -51,20 +51,20 @@ export default function AlimentosTabla({ alimentos, cargando, onEditar, onDesact
       render: (a) =>
         a.delConsultorio && (
           <div className="flex justify-end gap-2">
-            <Button
+            <BotonEscritura
               variante="secundario"
               aria-label={`Editar ${a.nombre}`}
               onClick={() => onEditar?.(a)}
             >
               Editar
-            </Button>
-            <Button
+            </BotonEscritura>
+            <BotonEscritura
               variante="peligro"
               aria-label={`Desactivar ${a.nombre}`}
               onClick={() => onDesactivar?.(a)}
             >
               Desactivar
-            </Button>
+            </BotonEscritura>
           </div>
         ),
     },

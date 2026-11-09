@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Plus } from 'lucide-react';
 
 import Alert from '../../../shared/components/ui/Alert';
-import Button from '../../../shared/components/ui/Button';
+import BotonEscritura from '../../../shared/suscripcion/BotonEscritura';
 import Card from '../../../shared/components/ui/Card';
 import ConfirmDialog from '../../../shared/components/ui/ConfirmDialog';
 import Paginacion from '../../../shared/components/ui/Paginacion';
@@ -57,9 +57,9 @@ export default function AlimentosPage() {
   return (
     <div>
       <div className="mb-3 flex justify-end">
-        <Button icono={Plus} onClick={() => setModal({})}>
+        <BotonEscritura icono={Plus} onClick={() => setModal({})}>
           Agregar alimento
-        </Button>
+        </BotonEscritura>
       </div>
       <FiltrosAlimentos
         texto={texto}

@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 
-import Button from '../../../shared/components/ui/Button';
+import BotonEscritura from '../../../shared/suscripcion/BotonEscritura';
 import Card from '../../../shared/components/ui/Card';
 import Input from '../../../shared/components/ui/Input';
 import Select from '../../../shared/components/ui/Select';
@@ -74,9 +74,9 @@ export default function AntecedentesForm({ expediente, niveles, onGuardar, guard
             {...register('objetivo')}
           />
         </div>
-        <Button type="submit" cargando={guardando}>
+        <BotonEscritura type="submit" cargando={guardando}>
           Guardar antecedentes
-        </Button>
+        </BotonEscritura>
       </form>
     </Card>
   );

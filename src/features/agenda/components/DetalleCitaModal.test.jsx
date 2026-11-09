@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -25,13 +26,18 @@ function renderizar(cita = CITA, acciones = {}) {
     onCerrar: vi.fn(),
     ...acciones,
   };
+  // Los botones de acción consultan la suscripción (se desactivan con el consultorio vencido).
   render(
-    <DetalleCitaModal
-      cita={cita}
-      nutriologo="Laura Méndez"
-      zonaHoraria="America/Mexico_City"
-      {...manejadores}
-    />,
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
+      <DetalleCitaModal
+        cita={cita}
+        nutriologo="Laura Méndez"
+        zonaHoraria="America/Mexico_City"
+        {...manejadores}
+      />
+    </QueryClientProvider>,
   );
   return manejadores;
 }

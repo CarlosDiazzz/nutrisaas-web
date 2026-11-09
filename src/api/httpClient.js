@@ -5,6 +5,7 @@ import { env } from '../config/env';
 const TIMEOUT_MS = 15000;
 const MENSAJE_SIN_CONEXION = 'No pudimos conectar con el servidor. Revisa tu conexión.';
 const MENSAJE_GENERICO = 'Ocurrió un error inesperado. Intenta de nuevo más tarde.';
+const CODIGO_SUSCRIPCION_VENCIDA = 'SUSCRIPCION_VENCIDA';
 const RUTAS_DE_AUTH_SIN_RENOVACION = [
   '/api/auth/login',
   '/api/auth/registro',
@@ -14,12 +15,14 @@ const RUTAS_DE_AUTH_SIN_RENOVACION = [
 
 /** Error normalizado a partir de un ProblemDetail (RFC 7807) del backend. */
 export class ApiError extends Error {
-  constructor({ status, titulo, mensaje, errores = [] }) {
+  constructor({ status, titulo, mensaje, errores = [], codigo }) {
     super(mensaje);
     this.name = 'ApiError';
     this.status = status;
     this.titulo = titulo;
     this.errores = errores;
+    // Código estable que la interfaz reconoce sin leer el mensaje (SUSCRIPCION_VENCIDA, LIMITE_PACIENTES…).
+    this.codigo = codigo;
   }
 }
 
@@ -29,6 +32,7 @@ const sinSesion = {
   alExpirar: () => {},
 };
 let manejadorDeSesion = sinSesion;
+let manejadorDeSuscripcionVencida = () => {};
 
 /**
  * La sesión registra aquí cómo leer el token en memoria y qué hacer cuando se renueva o expira
@@ -36,6 +40,14 @@ let manejadorDeSesion = sinSesion;
  */
 export function registrarManejadorDeSesion(manejador) {
   manejadorDeSesion = { ...sinSesion, ...manejador };
+}
+
+/**
+ * El layout registra aquí qué mostrar cuando el servidor rechaza una escritura por suscripción vencida
+ * (así el cliente HTTP no depende de React). Recibe `{ mensaje, metodo, url }`.
+ */
+export function registrarManejadorDeSuscripcionVencida(manejador) {
+  manejadorDeSuscripcionVencida = manejador ?? (() => {});
 }
 
 export function normalizarError(error) {
@@ -48,6 +60,7 @@ export function normalizarError(error) {
     titulo: data?.title,
     mensaje: data?.detail || MENSAJE_GENERICO,
     errores: data?.errores ?? [],
+    codigo: data?.codigo,
   });
 }
 
@@ -97,9 +110,19 @@ const debeRenovar = (error) =>
   !error.config._yaReintentada &&
   !RUTAS_DE_AUTH_SIN_RENOVACION.includes(error.config.url);
 
+const esSuscripcionVencida = (error) =>
+  error.response?.status === 403 && error.response.data?.codigo === CODIGO_SUSCRIPCION_VENCIDA;
+
 httpClient.interceptors.response.use(
   (respuesta) => respuesta,
   async (error) => {
+    if (esSuscripcionVencida(error)) {
+      manejadorDeSuscripcionVencida({
+        mensaje: error.response.data.detail,
+        metodo: error.config?.method,
+        url: error.config?.url,
+      });
+    }
     if (!debeRenovar(error)) {
       throw normalizarError(error);
     }

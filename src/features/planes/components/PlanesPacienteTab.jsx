@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import Alert from '../../../shared/components/ui/Alert';
 import Badge from '../../../shared/components/ui/Badge';
 import Button from '../../../shared/components/ui/Button';
+import BotonEscritura from '../../../shared/suscripcion/BotonEscritura';
 import Card from '../../../shared/components/ui/Card';
 import Table from '../../../shared/components/ui/Table';
 import { formatearDecimal } from '../../../shared/utils/numeros';
@@ -70,9 +71,9 @@ export default function PlanesPacienteTab({ pacienteId, puedeCrear = true }) {
     <Card>
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-[16px] font-bold">Planes de alimentación</h2>
-        <Button icono={Plus} disabled={!puedeCrear} onClick={() => setAbierto(true)}>
+        <BotonEscritura icono={Plus} disabled={!puedeCrear} onClick={() => setAbierto(true)}>
           Nuevo plan
-        </Button>
+        </BotonEscritura>
       </div>
       {planes.isError && <Alert className="mb-3">{planes.error.message}</Alert>}
       <Table

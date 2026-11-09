@@ -1,7 +1,7 @@
 import { Plus, X } from 'lucide-react';
 
 import Badge from '../../../shared/components/ui/Badge';
-import Button from '../../../shared/components/ui/Button';
+import BotonEscritura from '../../../shared/suscripcion/BotonEscritura';
 import Card from '../../../shared/components/ui/Card';
 import Table from '../../../shared/components/ui/Table';
 import { TIPOS_ALERGIA } from '../utils/textos';
@@ -49,9 +49,9 @@ export default function AlergiasCard({ alergias, cargando, onQuitar, onAgregar }
         cargando={cargando}
         textoVacio="Sin alergias registradas"
       />
-      <Button variante="secundario" icono={Plus} onClick={onAgregar} className="mt-3">
+      <BotonEscritura variante="secundario" icono={Plus} onClick={onAgregar} className="mt-3">
         Agregar
-      </Button>
+      </BotonEscritura>
     </Card>
   );
 }

@@ -1,7 +1,7 @@
 import { Plus } from 'lucide-react';
 
 import Avatar from '../../../shared/components/ui/Avatar';
-import Button from '../../../shared/components/ui/Button';
+import BotonEscritura from '../../../shared/suscripcion/BotonEscritura';
 import Card from '../../../shared/components/ui/Card';
 import { nombreDelSexo } from '../utils/textos';
 
@@ -32,12 +32,12 @@ export default function EncabezadoPaciente({ paciente, expediente, onEditar, onN
         <h2 className="text-[20px] font-bold">{paciente.nombreCompleto}</h2>
         <p className="text-texto-suave">{resumen.join(' · ')}</p>
       </div>
-      <Button variante="secundario" onClick={onEditar}>
+      <BotonEscritura variante="secundario" onClick={onEditar}>
         Editar datos
-      </Button>
-      <Button icono={Plus} onClick={onNuevaConsulta} disabled={!paciente.activo}>
+      </BotonEscritura>
+      <BotonEscritura icono={Plus} onClick={onNuevaConsulta} disabled={!paciente.activo}>
         Nueva consulta
-      </Button>
+      </BotonEscritura>
     </Card>
   );
 }

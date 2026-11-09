@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 
 import Alert from '../../../shared/components/ui/Alert';
 import Button from '../../../shared/components/ui/Button';
+import BotonEscritura from '../../../shared/suscripcion/BotonEscritura';
 import Card from '../../../shared/components/ui/Card';
 import Stat from '../../../shared/components/ui/Stat';
 import { formatearFechaLarga, saludoSegunHora } from '../../../shared/utils/fechas';
@@ -37,9 +38,9 @@ export default function InicioPage() {
           >
             Nuevo paciente
           </Button>
-          <Button icono={Plus} onClick={() => navigate('/nutriologo/agenda?nueva=1')}>
+          <BotonEscritura icono={Plus} onClick={() => navigate('/nutriologo/agenda?nueva=1')}>
             Nueva cita
-          </Button>
+          </BotonEscritura>
         </div>
       </div>
       {resumen.isError && <Alert className="mb-4">{resumen.error.message}</Alert>}

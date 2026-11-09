@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
 import Alert from '../../../shared/components/ui/Alert';
-import Button from '../../../shared/components/ui/Button';
+import BotonEscritura from '../../../shared/suscripcion/BotonEscritura';
 import Card from '../../../shared/components/ui/Card';
 import ConfirmDialog from '../../../shared/components/ui/ConfirmDialog';
 import Paginacion from '../../../shared/components/ui/Paginacion';
@@ -114,9 +114,9 @@ export default function PlanesPage() {
           />
         </label>
         {pestana === 'plantillas' && (
-          <Button icono={Plus} onClick={() => setNuevaPlantilla(true)}>
+          <BotonEscritura icono={Plus} onClick={() => setNuevaPlantilla(true)}>
             Nueva plantilla
-          </Button>
+          </BotonEscritura>
         )}
       </div>
       {error && <Alert className="mb-3">{error.message}</Alert>}
