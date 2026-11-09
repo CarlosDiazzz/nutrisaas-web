@@ -22,3 +22,4 @@ App web React (Vite, JavaScript) para nutriólogo y administrador de NutriSaaS.
 - Lógica de negocio en páginas
 - Importar internos de otro feature (lo compartido sube a `shared/`)
 - `console.log` en commits
+- Fusionar un PR con el CI en rojo (si falla, se arregla en la misma rama)
