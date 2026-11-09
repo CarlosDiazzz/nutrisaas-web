@@ -26,3 +26,6 @@ dist-ssr
 .env.*
 !.env.example
 capturas/
+
+# Reporte de cobertura (npm run test:cobertura)
+coverage
