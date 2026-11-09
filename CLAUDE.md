@@ -11,6 +11,7 @@ App web React (Vite, JavaScript) para nutriólogo y administrador de NutriSaaS.
 - Formato: `npm run format`
 - Build: `npm run build`
 - Pruebas: `npm run test` (Vitest + Testing Library)
+- Cobertura: `npm run test:cobertura` (resumen en consola y reporte HTML en `coverage/`)
 - Capturas de pantallas (Playwright, 1280×760 @2x): `node scripts/capturas.mjs [--base URL] [--salida carpeta] [pantalla…]`
 - Catálogo de componentes en desarrollo: `/dev/componentes`
 
