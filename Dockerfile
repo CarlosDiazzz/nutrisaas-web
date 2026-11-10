@@ -10,7 +10,9 @@ ENV VITE_API_URL=$VITE_API_URL
 RUN npm run build
 
 # Producción: Caddy sirve la web compilada y hace proxy de /api al backend (el Caddyfile vive en nutrisaas-infra).
-FROM caddy:2.10-alpine AS produccion
+FROM caddy:2.11.9-alpine AS produccion
+# Parches de seguridad de Alpine publicados después de la imagen base.
+RUN apk upgrade --no-cache
 COPY --from=build /app/dist /srv
 EXPOSE 80 443
 

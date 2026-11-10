@@ -17,9 +17,32 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+      # Falla solo con vulnerabilidades altas o críticas de las dependencias que llegan a producción.
+      - run: npm audit --omit=dev --audit-level=high
+
+  revision-de-la-imagen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Construir la imagen de producción
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: produccion
+          load: true
+          tags: nutrisaas-web:revision
+      - name: Trivy sobre la imagen
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: nutrisaas-web:revision
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
 
   publicar-imagen:
-    needs: calidad
+    needs: [calidad, revision-de-la-imagen]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
