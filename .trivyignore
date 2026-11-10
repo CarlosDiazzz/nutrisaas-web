@@ -1,0 +1,3 @@
+# golang.org/x/net/html dentro del binario de Caddy (ya en la última versión, 2.11.9). Caddy no analiza HTML de
+# terceros en esta configuración (solo sirve archivos estáticos y hace proxy). Quitar cuando salga un Caddy con x/net 0.62.
+CVE-2026-78661
