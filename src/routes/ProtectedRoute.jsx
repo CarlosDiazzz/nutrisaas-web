@@ -3,7 +3,7 @@ import { Navigate, Outlet } from 'react-router-dom';
 import { useSession } from '../features/auth/hooks/useSession';
 import Spinner from '../shared/components/ui/Spinner';
 
-// La ruta solo exige sesión; el backend ya valida el rol en cada endpoint. La restricción por rol en la web llega con el panel de administración.
+// La ruta solo exige sesión; el rol lo revisa `RutaPorRol` y, sobre todo, el backend en cada endpoint.
 /** Exige sesión. Mientras se intenta recuperar la sesión al recargar, muestra un indicador de carga. */
 export default function ProtectedRoute() {
   const { estaAutenticado, estaCargando } = useSession();

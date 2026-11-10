@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 
+import { rutaInicialDelRol } from '../../../routes/rutaInicial';
 import Marca from '../../../shared/components/Marca';
 import LoginForm from '../components/LoginForm';
 import { useLogin } from '../hooks/useLogin';
@@ -8,9 +9,11 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const login = useLogin();
 
-  // Mientras no exista el panel de administración, todos los usuarios entran al panel del nutriólogo.
+  // Cada rol entra a lo suyo: el administrador a su panel y el personal del consultorio al inicio.
   const manejarEnvio = (credenciales) =>
-    login.mutate(credenciales, { onSuccess: () => navigate('/nutriologo') });
+    login.mutate(credenciales, {
+      onSuccess: (respuesta) => navigate(rutaInicialDelRol(respuesta.usuario)),
+    });
 
   return (
     <div className="grid min-h-screen place-items-center">

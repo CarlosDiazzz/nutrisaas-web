@@ -1,15 +1,8 @@
 import { Bell, Search } from 'lucide-react';
 import { useState } from 'react';
-import { useMatches, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
-/** Título de la página actual, definido en `handle.titulo` de la ruta. */
-function useTituloDePagina() {
-  const coincidencias = useMatches();
-  const conTitulo = [...coincidencias]
-    .reverse()
-    .find((coincidencia) => coincidencia.handle?.titulo);
-  return conTitulo?.handle.titulo ?? '';
-}
+import { useTituloDePagina } from './useTituloDePagina';
 
 /** Barra superior de 62 px: título, buscador de pacientes y notificaciones. */
 export default function BarraSuperior() {
