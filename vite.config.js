@@ -2,8 +2,14 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwindcss()],
+  build: {
+    // Los mapas de fuente no salen del equipo de desarrollo ni entran a la imagen.
+    sourcemap: false,
+  },
+  // En producción no queda ningún console.* ni debugger en el JavaScript.
+  esbuild: mode === 'production' ? { drop: ['console', 'debugger'] } : {},
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.js'],
@@ -16,4 +22,4 @@ export default defineConfig({
       reporter: ['text-summary', 'html'],
     },
   },
-});
+}));
