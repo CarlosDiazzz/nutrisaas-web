@@ -33,14 +33,7 @@ jobs:
           load: true
           tags: nutrisaas-web:revision
       - name: Trivy sobre la imagen
-        uses: aquasecurity/trivy-action@v0.33.1
-        with:
-          image-ref: nutrisaas-web:revision
-          scanners: vuln
-          severity: HIGH,CRITICAL
-          ignore-unfixed: true
-          trivyignores: .trivyignore
-          exit-code: '1'
+        run: docker run --rm -v ${{ github.workspace }}:/src -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache aquasec/trivy:0.58.0 image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --ignorefile /src/.trivyignore --exit-code 1 nutrisaas-web:revision
 
   publicar-imagen:
     needs: [calidad, revision-de-la-imagen]
