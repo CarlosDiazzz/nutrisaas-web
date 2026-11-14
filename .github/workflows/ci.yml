@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [develop, main]
+    tags: ['v*']
 
 jobs:
   calidad:
@@ -50,16 +51,35 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      # Ramas: imagen con nginx (la que usa el docker-compose de desarrollo).
       - id: meta
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
         uses: docker/metadata-action@v5
         with:
           images: ghcr.io/carlosdiazzz/nutrisaas-web
           tags: |
             type=ref,event=branch
             type=sha
-      - uses: docker/build-push-action@v6
+      - if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        uses: docker/build-push-action@v6
         with:
           context: .
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+      # Etiquetas v*: imagen de PRODUCCIÓN (Caddy con la web compilada), la que usa produccion/docker-compose.prod.yml.
+      - id: meta_prod
+        if: ${{ startsWith(github.ref, 'refs/tags/v') }}
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/carlosdiazzz/nutrisaas-web
+          tags: |
+            type=ref,event=tag
+      - if: ${{ startsWith(github.ref, 'refs/tags/v') }}
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: produccion
+          push: true
+          tags: ${{ steps.meta_prod.outputs.tags }}
+          labels: ${{ steps.meta_prod.outputs.labels }}
